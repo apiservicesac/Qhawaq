@@ -1,0 +1,27 @@
+from __future__ import annotations
+
+from dooservice_kernel.ports import Ports
+from dooservice_kernel.registry import Module
+from fastapi import FastAPI
+
+from qhawaq.modules.sources.downloader import Downloader
+from qhawaq.modules.sources.senamhi_map_service import SenamhiMapService
+from qhawaq.modules.sources.source_catalog import SourceCatalog
+
+from .airport_source import AirportSource
+from .repository import ObservationRepository
+from .station_source import StationSource
+
+
+class ObservationsModule(Module):
+    name = "observations"
+    orm_model_modules = ("qhawaq.modules.observations.models",)
+    requires = (SourceCatalog, Downloader)
+
+    async def on_startup(self, app: FastAPI) -> None:
+        ports = Ports.of(app)
+        downloader = ports.get(Downloader)
+        observations = ObservationRepository()
+        ports.get(SourceCatalog).register(
+            AirportSource(downloader, observations), StationSource(SenamhiMapService(downloader), observations)
+        )

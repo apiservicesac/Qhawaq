@@ -73,6 +73,8 @@ ignore = [
     # Imports — relative imports within a package are idiomatic Python
     "TID252",  # prefer absolute over relative imports from parent modules
 
+    "ICN001",  # libraries are imported by their full name, not as np or pd
+
     # Security — acceptable in agent context
     "S101",    # assert (used in tests and internal checks)
     "S104",    # possible binding to all interfaces

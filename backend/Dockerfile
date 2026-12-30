@@ -8,7 +8,11 @@ COPY src src
 RUN uv sync --frozen --no-dev --no-editable
 
 FROM python:3.14-slim
-RUN useradd --system --uid 10001 --no-create-home qhawaq
+RUN apt-get update \
+    && apt-get install --yes --no-install-recommends libexpat1 \
+    && rm -rf /var/lib/apt/lists/*
+RUN useradd --system --uid 10001 --no-create-home qhawaq \
+    && install --directory --owner=qhawaq /var/lib/qhawaq
 COPY --from=build /application/.venv /application/.venv
 ENV PATH=/application/.venv/bin:$PATH QHAWAQ_CONFIG=/etc/qhawaq/config.toml
 USER qhawaq

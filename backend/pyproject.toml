@@ -7,8 +7,15 @@ requires-python = ">=3.14"
 license = "Apache-2.0"
 dependencies = [
     "dooservice-kernel[postgres]",
+    "eccodes>=2.51",
+    "eccodeslib>=2.50",
+    "h3>=4.5",
+    "httpx2>=2.18",
+    "numpy>=2.6",
+    "rasterio>=1.5",
     "shapely>=2.2",
     "uvicorn[standard]>=0.58",
+    "zarr>=3.5",
 ]
 
 [project.scripts]

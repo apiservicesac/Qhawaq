@@ -9,8 +9,8 @@ value carries its source, its date and a link to the original.
 
 ## Status
 
-Under construction. The backend starts, migrates its database and reports its health.
-Data collection comes next.
+Under construction. The backend collects its ten sources on its own and reports how
+each one is doing at `/v1/fuentes`. History and calculations come next.
 
 ## Run it
 

@@ -1,0 +1,48 @@
+from __future__ import annotations
+
+from tortoise import fields
+from tortoise.models import Model
+
+from qhawaq.shared.geometry_field import GeometryField
+
+from .hazard_kind import HazardKind
+
+
+class HazardBulletinModel(Model):
+    id = fields.UUIDField(primary_key=True)
+    kind = fields.CharEnumField(HazardKind, max_length=16)
+    forecast_day = fields.SmallIntField()
+    valid_on = fields.DateField()
+    signature = fields.CharField(max_length=64)
+    collected_at = fields.DatetimeField()
+
+    class Meta(Model.Meta):
+        table = "hazard_bulletins"
+        unique_together = (("kind", "forecast_day", "valid_on"),)
+
+
+class HazardZoneModel(Model):
+    id = fields.UUIDField(primary_key=True)
+    bulletin: fields.ForeignKeyRelation[HazardBulletinModel] = fields.ForeignKeyField(
+        "models.HazardBulletinModel", related_name="zones"
+    )
+    label = fields.CharField(max_length=80)
+    level = fields.SmallIntField(null=True)
+    description = fields.TextField()
+    advice = fields.TextField()
+    starts_at = fields.DatetimeField(null=True)
+    ends_at = fields.DatetimeField(null=True)
+
+    class Meta(Model.Meta):
+        table = "hazard_zones"
+
+
+class HazardAreaModel(Model):
+    id = fields.BigIntField(primary_key=True)
+    zone: fields.ForeignKeyRelation[HazardZoneModel] = fields.ForeignKeyField(
+        "models.HazardZoneModel", related_name="areas"
+    )
+    area = GeometryField("Polygon")
+
+    class Meta(Model.Meta):
+        table = "hazard_areas"

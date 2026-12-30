@@ -1,0 +1,16 @@
+[server]
+host = "0.0.0.0"
+port = 3000
+public_url = "https://api.example.org"
+frontend_url = "https://example.org"
+log_format = "json"
+
+[database]
+url = "postgres://qhawaq:CHANGE_ME@database:5432/qhawaq"
+
+[session]
+secret = "CHANGE_ME_64_RANDOM_CHARACTERS"
+cookie_secure = true
+
+[cors]
+origins = ["https://example.org"]

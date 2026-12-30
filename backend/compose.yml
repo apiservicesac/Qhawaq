@@ -1,0 +1,31 @@
+name: qhawaq
+
+services:
+  database:
+    image: postgis/postgis:18-3.7
+    environment:
+      POSTGRES_USER: qhawaq
+      POSTGRES_PASSWORD: qhawaq
+      POSTGRES_DB: qhawaq
+    volumes:
+      - database:/var/lib/postgresql
+    healthcheck:
+      # Over TCP: while the image prepares the database it only listens on the socket.
+      test: ["CMD", "pg_isready", "--host=127.0.0.1", "--username=qhawaq"]
+      interval: 2s
+      retries: 30
+    ports:
+      - "127.0.0.1:55440:5432"
+
+  api:
+    build: .
+    depends_on:
+      database:
+        condition: service_healthy
+    volumes:
+      - ./deploy/config.development.toml:/etc/qhawaq/config.toml:ro
+    ports:
+      - "127.0.0.1:3100:3000"
+
+volumes:
+  database:

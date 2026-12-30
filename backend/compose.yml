@@ -2,6 +2,7 @@ name: qhawaq
 
 services:
   database:
+    restart: unless-stopped
     image: postgis/postgis:18-3.7
     environment:
       POSTGRES_USER: qhawaq
@@ -18,14 +19,17 @@ services:
       - "127.0.0.1:55440:5432"
 
   api:
+    restart: unless-stopped
     build: .
     depends_on:
       database:
         condition: service_healthy
     volumes:
       - ./deploy/config.development.toml:/etc/qhawaq/config.toml:ro
+      - data:/var/lib/qhawaq
     ports:
       - "127.0.0.1:3100:3000"
 
 volumes:
   database:
+  data:

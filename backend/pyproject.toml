@@ -1,0 +1,49 @@
+[project]
+name = "qhawaq"
+version = "0.1.0"
+description = "Open map and data API for Peru's climate and natural hazards"
+readme = "README.md"
+requires-python = ">=3.14"
+license = "Apache-2.0"
+dependencies = [
+    "dooservice-kernel[postgres]",
+    "shapely>=2.2",
+    "uvicorn[standard]>=0.58",
+]
+
+[project.scripts]
+qhawaq = "qhawaq.command_line:QhawaqCommandLine.main"
+
+[project.urls]
+Repository = "https://github.com/apiservicesac/Qhawaq"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/qhawaq"]
+
+[tool.uv.sources]
+dooservice-kernel = { git = "https://github.com/dooservice/kernel", tag = "0.8.0" }
+
+[dependency-groups]
+dev = [
+    "basedpyright>=1.40",
+    "dooservice-kernel[testing]",
+    "pytest>=9.2",
+    "pytest-asyncio>=1.5",
+    "ruff>=0.17",
+]
+
+[tool.basedpyright]
+pythonVersion = "3.14"
+typeCheckingMode = "standard"
+exclude = ["**/.venv", "**/__pycache__"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+addopts = ["--import-mode=importlib"]
+pythonpath = ["."]

@@ -5,7 +5,9 @@ from .forecast_variable import ForecastVariable
 GFS_ADDRESS = "https://noaa-gfs-bdp-pds.s3.amazonaws.com"
 HOURS_BETWEEN_CYCLES = 6
 CYCLES_SEARCHED = 4
-FORECAST_HOURS = tuple(range(3, 169, 3))
+DAYS_COVERED = 7
+HOURS_PER_STEP = 3
+FORECAST_HOURS = tuple(range(HOURS_PER_STEP, DAYS_COVERED * 24 + 1, HOURS_PER_STEP))
 SIMULTANEOUS_HOURS = 6
 HOURLY_VARIABLES = (
     ForecastVariable.TEMPERATURE,
@@ -13,6 +15,8 @@ HOURLY_VARIABLES = (
     ForecastVariable.WIND_NORTH,
     ForecastVariable.PRECIPITATION,
 )
+# The standard atmosphere cools 6.5 degrees every kilometer up.
+CELSIUS_LOST_PER_METER = 0.0065
 ZERO_CELSIUS_IN_KELVIN = 273.15
 ABSENT_VALUE = 1e20
 

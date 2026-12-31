@@ -30,3 +30,8 @@ class ForecastGrid:
         rows = numpy.round((90 - cls.latitudes()) / GRID_STEP).astype(int)
         columns = numpy.round((cls.longitudes() % 360) / GRID_STEP).astype(int)
         return world.reshape(WORLD_ROWS, WORLD_COLUMNS)[numpy.ix_(rows, columns)]
+
+    @staticmethod
+    def positions(latitudes: numpy.ndarray, longitudes: numpy.ndarray) -> tuple[numpy.ndarray, numpy.ndarray]:
+        """The row and column of each point, with the fraction left to the next ones."""
+        return (NORTH_LATITUDE - latitudes) / GRID_STEP, (longitudes - WEST_LONGITUDE) / GRID_STEP

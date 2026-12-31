@@ -6,7 +6,8 @@ const SOFTWARE_GRAPHICS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshad
 export default defineConfig({
   testDir:       'e2e',
   fullyParallel: true,
-  workers:       3,
+  // Each browser draws its maps without a graphics card, and the machines of GitHub are small.
+  workers:       process.env.CI ? 2 : 3,
   timeout:       60_000,
   expect:        { timeout: 20_000 },
   forbidOnly:    Boolean(process.env.CI),

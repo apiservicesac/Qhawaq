@@ -8,6 +8,7 @@ from .hazard_kind import HazardKind
 from .hazard_layer import HazardLayer
 
 SECONDS_BETWEEN_UPKEEPS = 600
+SECONDS_BETWEEN_MEASURINGS = 60
 KEPT_DAYS = 366
 FULL_DOWNLOAD_EVERY = timedelta(days=1)
 ALLOWED_EXTENT = box(-86, -22, -64, 4)

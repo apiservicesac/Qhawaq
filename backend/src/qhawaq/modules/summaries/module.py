@@ -40,4 +40,4 @@ class SummariesModule(Module):
             CellLevelArchive(archive),
             EarthquakeRepository(),
         )
-        return (Periodic("daily summary", summary.write_recent, every=SECONDS_BETWEEN_SUMMARIES, first_after=300),)
+        return (Periodic("daily summary", summary.write_recent, every=SECONDS_BETWEEN_SUMMARIES, first_after=60),)

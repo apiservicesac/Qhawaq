@@ -22,7 +22,7 @@ from .bulletin_archive import BulletinArchive
 from .bulletin_collector import BulletinCollector
 from .bulletin_upkeep import BulletinUpkeep
 from .cell_level_archive import CellLevelArchive
-from .constants import SECONDS_BETWEEN_UPKEEPS
+from .constants import SECONDS_BETWEEN_MEASURINGS, SECONDS_BETWEEN_UPKEEPS
 from .hazard_coverage import HazardCoverage
 from .hazard_search import HazardSearch
 from .hazard_source import GullySource, RiverFloodSource, WeatherWarningSource, WildfireSource
@@ -70,5 +70,7 @@ class HazardsModule(Module):
         )
         return (
             Periodic("bulletin upkeep", upkeep.run, every=SECONDS_BETWEEN_UPKEEPS, first_after=60),
-            Periodic("hazard coverage", HazardCoverage().measure_pending, every=SECONDS_BETWEEN_UPKEEPS, first_after=5),
+            Periodic(
+                "hazard coverage", HazardCoverage().measure_pending, every=SECONDS_BETWEEN_MEASURINGS, first_after=5
+            ),
         )

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-SECONDS_BETWEEN_REVIEWS = 900
+SECONDS_BETWEEN_REVIEWS = 60
 SIMULTANEOUS_TILES = 8
 
 BOUNDARIES_FILE = "tiles/boundaries.pmtiles"

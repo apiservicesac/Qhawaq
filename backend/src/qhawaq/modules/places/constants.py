@@ -10,6 +10,8 @@ BOUNDARY_LEVEL_NUMBERS = {PlaceLevel.DEPARTMENT: 1, PlaceLevel.PROVINCE: 2, Plac
 FEWEST_PLACES = {PlaceLevel.DEPARTMENT: 25, PlaceLevel.PROVINCE: 196, PlaceLevel.DISTRICT: 1873}
 
 CELL_RESOLUTION = 5
+# Cells of about 5 square kilometers, whose altitudes are averaged into the larger ones.
+SAMPLE_RESOLUTION = 7
 
 TERRAIN_ADDRESS = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium"
 # At this zoom a pixel covers about 150 meters.

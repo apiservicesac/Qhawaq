@@ -19,3 +19,11 @@ class PlaceModel(Model):
 
     class Meta(Model.Meta):
         table = "places"
+
+
+class TerritoryCellModel(Model):
+    cell = fields.CharField(max_length=16, primary_key=True)
+    altitude_meters = fields.FloatField()
+
+    class Meta(Model.Meta):
+        table = "territory_cells"

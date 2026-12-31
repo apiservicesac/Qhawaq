@@ -2,8 +2,11 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 
+from shapely.geometry.base import BaseGeometry
+
 from .models import PlaceModel
 from .place import Place
+from .place_level import PlaceLevel
 
 
 class PlaceRepository:
@@ -24,3 +27,7 @@ class PlaceRepository:
             on_conflict=("code",),
             update_fields=("level", "name", "area", "center", "cell", "altitude_meters"),
         )
+
+    async def department_areas(self) -> list[BaseGeometry]:
+        departments = await PlaceModel.filter(level=PlaceLevel.DEPARTMENT).order_by("code")
+        return [department.area for department in departments]

@@ -9,6 +9,8 @@ from qhawaq.modules.sources.parsing_process import ParsingProcess
 from qhawaq.modules.sources.source_catalog import SourceCatalog
 
 from .boundary_source import BoundarySource
+from .cell_repository import CellRepository
+from .cell_source import CellSource
 from .repository import PlaceRepository
 from .terrain_service import TerrainService
 
@@ -22,6 +24,9 @@ class PlacesModule(Module):
         ports = Ports.of(app)
         downloader = ports.get(Downloader)
         parsing = ports.get(ParsingProcess)
+        terrain = TerrainService(downloader, parsing)
+        places = PlaceRepository()
         ports.get(SourceCatalog).register(
-            BoundarySource(downloader, parsing, TerrainService(downloader, parsing), PlaceRepository())
+            BoundarySource(downloader, parsing, terrain, places),
+            CellSource(parsing, terrain, places, CellRepository()),
         )

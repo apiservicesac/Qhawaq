@@ -1,0 +1,18 @@
+{
+  "categories": {
+    "drought": "Drought",
+    "dustHaze": "Dust and haze",
+    "earthquakes": "Earthquake",
+    "floods": "Flood",
+    "landslides": "Landslide",
+    "manmade": "Human event",
+    "severeStorms": "Severe storm",
+    "tempExtremes": "Extreme temperature",
+    "volcanoes": "Volcano",
+    "waterColor": "Water color",
+    "wildfires": "Wildfire"
+  },
+  "since": "Since {{started}}",
+  "from_to": "{{started}} to {{closed}}",
+  "see_original": "See original"
+}

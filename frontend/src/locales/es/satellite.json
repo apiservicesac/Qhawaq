@@ -1,0 +1,18 @@
+{
+  "categories": {
+    "drought": "Sequía",
+    "dustHaze": "Polvo y bruma",
+    "earthquakes": "Sismo",
+    "floods": "Inundación",
+    "landslides": "Deslizamiento",
+    "manmade": "Evento humano",
+    "severeStorms": "Tormenta severa",
+    "tempExtremes": "Temperatura extrema",
+    "volcanoes": "Volcán",
+    "waterColor": "Color del agua",
+    "wildfires": "Incendio forestal"
+  },
+  "since": "Desde el {{started}}",
+  "from_to": "{{started}} al {{closed}}",
+  "see_original": "Ver original"
+}

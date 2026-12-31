@@ -7,7 +7,9 @@ from fastapi import APIRouter, Depends, Query
 
 from qhawaq.modules.access.request_quota import RequestQuota
 from qhawaq.shared.geojson_response import GeoJsonResponse
+from qhawaq.shared.kept_answer import KeptAnswer
 
+from .constants import CACHE_SECONDS
 from .place_level import PlaceLevel
 from .place_search import PlaceSearch
 from .repository import PlaceRepository
@@ -18,7 +20,11 @@ class PlacesController:
     def __init__(self) -> None:
         self.places = PlaceRepository()
         self.found = PlaceSearch()
-        self.router = APIRouter(prefix="/places", tags=["places"], dependencies=[Depends(RequestQuota.count_query)])
+        self.router = APIRouter(
+            prefix="/places",
+            tags=["places"],
+            dependencies=[Depends(RequestQuota.count_query), Depends(KeptAnswer(seconds=CACHE_SECONDS))],
+        )
         self.router.add_api_route("", self.search, methods=["GET"], summary="Departments, provinces and districts")
         self.router.add_api_route("/{code}", self.get, methods=["GET"], summary="A place by its ubigeo")
         self.router.add_api_route(

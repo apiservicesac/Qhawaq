@@ -5,6 +5,8 @@ from .legend_class import LegendClass
 from .published_layer import PublishedLayer
 
 # The colors SENAMHI draws its layers with, taken from the styles of its map server.
+CACHE_SECONDS = 3600
+
 RIVER_FLOOD_LEGEND = (
     LegendClass.of_level(1, "Nivel 1", "#ffff05", 0.7),
     LegendClass.of_level(2, "Nivel 2", "#feae31", 0.7),

@@ -60,6 +60,7 @@ class TestPublicApi:
         today = PeruTime.today()
         async with PublicApi(tmp_path, today) as api:
             days = await api.get("/days")
+            kept = days.headers["Cache-Control"]
             weather = await api.get(f"/days/{today}")
             empty = await api.get(f"/days/{today - timedelta(days=9)}")
             dry = await api.get(f"/days/{today}/week")
@@ -77,6 +78,7 @@ class TestPublicApi:
             wind = await api.get("/forecast/wind")
             temperature = await api.get("/forecast/temperature")
 
+        assert kept == "public, max-age=300"
         shown = {layer["layer"]: layer["days"] for layer in days.json()}
         assert shown == {"river_flood": [str(today)], "weather_summary": []}
         assert known.json()[-1]["days"] == [str(today + timedelta(days=2))]

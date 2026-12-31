@@ -8,16 +8,21 @@ from fastapi import APIRouter, Depends, Request
 from qhawaq.modules.access.request_quota import RequestQuota
 from qhawaq.modules.archive.archive_storage import ArchiveStorage
 from qhawaq.modules.hazards.hazard_search import HazardSearch
+from qhawaq.shared.kept_answer import KeptAnswer
 
 from .cell_history import CellHistory
-from .constants import WEATHER_LAYER
+from .constants import CACHE_SECONDS, WEATHER_LAYER
 from .country_day import CountryDay
 from .schemas import CountryDayResponse, CountryWeekResponse, LayerDaysResponse
 
 
 class CountryController:
     def __init__(self) -> None:
-        self.router = APIRouter(prefix="/days", tags=["history"], dependencies=[Depends(RequestQuota.count_query)])
+        self.router = APIRouter(
+            prefix="/days",
+            tags=["history"],
+            dependencies=[Depends(RequestQuota.count_query), Depends(KeptAnswer(seconds=CACHE_SECONDS))],
+        )
         self.router.add_api_route("", self.days, methods=["GET"], summary="The days each layer can be shown of")
         self.router.add_api_route(
             "/{day}", self.weather, methods=["GET"], summary="The weather of a day in every cell of the country"

@@ -168,6 +168,7 @@ This is information, not an official warning. In an emergency follow SENAMHI, th
 ## Limits and errors
 
 Each address may make 60 queries and 10 downloads a minute. Past that the answer is a 429.
+Places, layers and the days of the whole country carry `Cache-Control`: keep them and they cost nothing.
 Errors are problem documents (RFC 9457); `code` is stable, so programs should read that one:
 
 ```json

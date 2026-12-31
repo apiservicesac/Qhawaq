@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from .place_level import PlaceLevel
 
+CACHE_SECONDS = 3600
+
 BOUNDARY_DATASET_ADDRESS = "https://data.humdata.org/api/3/action/package_show"
 BOUNDARY_DATASET = "cod-ab-per"
 BOUNDARY_FILE = "per_admin_boundaries.geojson.zip"

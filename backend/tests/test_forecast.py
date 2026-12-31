@@ -1,23 +1,32 @@
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 import eccodes
+import h3
 import httpx2
 import numpy
 import pytest
-import zarr
 
-from qhawaq.modules.forecast.constants import WORLD_COLUMNS, WORLD_ROWS
+from qhawaq.modules.archive.archive_storage import ArchiveStorage
+from qhawaq.modules.archive.table_archive import TableArchive
+from qhawaq.modules.forecast.cell_forecast import CellForecast
+from qhawaq.modules.forecast.cell_forecast_archive import CellForecastArchive
+from qhawaq.modules.forecast.constants import FORECAST_HOURS, WORLD_COLUMNS, WORLD_ROWS
+from qhawaq.modules.forecast.forecast_grid import ForecastGrid
+from qhawaq.modules.forecast.forecast_run import ForecastRun
 from qhawaq.modules.forecast.forecast_store import ForecastStore
 from qhawaq.modules.forecast.gfs_service import GfsService
 from qhawaq.modules.forecast.gfs_source import GfsSource
 from qhawaq.modules.forecast.grib_reader import GribReader
+from qhawaq.modules.places.cell_repository import CellRepository
+from qhawaq.modules.places.territory_cell import TerritoryCell
 from qhawaq.modules.sources.errors import SourceDataError
 from qhawaq.modules.sources.parsing_process import ParsingProcess
 
 from .agency_server import AgencyServer
+from .migrated_database import MigratedDatabase
 
 
 class GfsArchive:
@@ -65,26 +74,53 @@ class GfsArchive:
 
 
 class TestForecast:
-    async def test_stores_a_run_once_with_rain_by_interval(self, tmp_path: Path) -> None:
+    async def test_a_run_is_downloaded_once_and_summarized_by_cell(self, tmp_path: Path) -> None:
         server = AgencyServer(GfsArchive().answer)
         parsing = ParsingProcess()
-        service = GfsService(server.downloader(), parsing, hours=(3, 6, 9))
-        source = GfsSource(service, ForecastStore(tmp_path))
-
-        await source.collect()
-        requests = len(server.requests)
-        collection = await source.collect()
+        storage = ArchiveStorage(tmp_path)
+        store = ForecastStore(storage)
+        archive = TableArchive(storage)
+        summaries = CellForecastArchive(archive)
+        service = GfsService(server.downloader(), parsing, hours=range(3, 49, 3))
+        async with MigratedDatabase():
+            await CellRepository().replace([TerritoryCell(h3.latlng_to_cell(-13.5, -72, 5), 3000)])
+            source = GfsSource(service, store, summaries, CellRepository())
+            await source.collect()
+            requests = len(server.requests)
+            collection = await source.collect()
         await parsing.stop()
 
         assert len(server.requests) == requests + 1
-        location = ForecastStore(tmp_path).location(collection.data_time or datetime.now(UTC))
-        run = zarr.open_group(location, mode="r")
-        temperature = numpy.asarray(run["temperature_celsius"])
-        latitudes = numpy.asarray(run["latitude"])
-        assert temperature.shape == (3, latitudes.size, numpy.asarray(run["longitude"]).size)
-        assert numpy.allclose(temperature, latitudes[None, :, None], atol=0.01)
-        assert numpy.allclose(numpy.asarray(run["precipitation_millimeters"]), 9, atol=0.01)
-        assert [path.name for path in tmp_path.iterdir()] == [location.name]
+        issued_at = collection.data_time or datetime.now(UTC)
+        run = await store.read(issued_at)
+        assert run.temperature_celsius.shape == (16, 83, 61)
+        assert numpy.allclose(run.temperature_celsius, ForecastGrid.latitudes()[None, :, None], atol=0.01)
+        assert numpy.allclose(run.precipitation_millimeters, 9, atol=0.01)
+        assert summaries.holds(issued_at)
+        assert storage.names("**/*.incomplete") == []
+
+    def test_a_day_in_peru_is_summarized_at_the_real_altitude(self) -> None:
+        shape = (56, 83, 61)
+        rising = numpy.arange(56, dtype=float)[:, None, None]
+        run = ForecastRun(
+            issued_at=datetime(2026, 12, 30, 18, tzinfo=UTC),
+            hours=list(FORECAST_HOURS),
+            temperature_celsius=numpy.broadcast_to(rising, shape),
+            wind_east_meters_per_second=numpy.full(shape, 3.0),
+            wind_north_meters_per_second=numpy.full(shape, 4.0),
+            precipitation_millimeters=numpy.full(shape, 2.0),
+            altitude_meters=numpy.full(shape[1:], 1000.0),
+        )
+        cell = h3.latlng_to_cell(-13.5, -72, 5)
+
+        rows = CellForecast(run, [TerritoryCell(cell, 3000)]).table().to_pylist()
+
+        assert [row["day"] for row in rows] == [date(2026, 12, 31) + timedelta(days=days) for days in range(6)]
+        first = rows[0]
+        assert first["minimum_temperature_celsius"] == pytest.approx(3 - 13)
+        assert first["maximum_temperature_celsius"] == pytest.approx(10 - 13)
+        assert first["precipitation_millimeters"] == pytest.approx(16)
+        assert first["maximum_wind_meters_per_second"] == pytest.approx(5)
 
     def test_refuses_a_damaged_message(self) -> None:
         with pytest.raises(SourceDataError):

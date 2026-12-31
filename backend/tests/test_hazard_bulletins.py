@@ -1,11 +1,15 @@
 from __future__ import annotations
 
 from datetime import UTC, date, datetime
+from pathlib import Path
 
 import httpx2
 import msgspec
 import pytest
 
+from qhawaq.modules.archive.archive_storage import ArchiveStorage
+from qhawaq.modules.archive.table_archive import TableArchive
+from qhawaq.modules.hazards.bulletin_archive import BulletinArchive
 from qhawaq.modules.hazards.bulletin_collector import BulletinCollector
 from qhawaq.modules.hazards.bulletin_reader import BulletinReader
 from qhawaq.modules.hazards.constants import GULLY_LAYER, WEATHER_WARNING_LAYER
@@ -41,13 +45,15 @@ class SenamhiLayer:
 
 
 class TestHazardBulletins:
-    async def test_zones_are_downloaded_again_only_when_the_levels_change(self) -> None:
+    async def test_zones_are_downloaded_again_only_when_the_levels_change(self, tmp_path: Path) -> None:
         layer = SenamhiLayer()
         server = AgencyServer(layer.answer)
         async with MigratedDatabase() as database:
             parsing = ParsingProcess()
             service = SenamhiMapService(server.downloader())
-            collector = BulletinCollector(service, parsing, HazardRepository())
+            collector = BulletinCollector(
+                service, parsing, HazardRepository(), BulletinArchive(TableArchive(ArchiveStorage(tmp_path)))
+            )
 
             first = await collector.collect(GULLY_LAYER)
             assert (first.records, len(server.requests)) == (1, 2)

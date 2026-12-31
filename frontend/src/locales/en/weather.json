@@ -1,0 +1,15 @@
+{
+  "titles": {
+    "temperature": "Temperature and wind",
+    "precipitation": "Rain in 3 hours",
+    "wind": "Wind",
+    "rain_week": "Rain in 7 days"
+  },
+  "day_titles": {
+    "temperature": "Highest temperature of the day",
+    "precipitation": "Rain of the day",
+    "wind": "Strongest wind of the day"
+  },
+  "loading": "Loading the forecast…",
+  "run": "NOAA GFS, run of {{day}}, {{hour}}"
+}

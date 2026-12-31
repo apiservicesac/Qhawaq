@@ -1,0 +1,15 @@
+{
+  "titles": {
+    "temperature": "Temperatura y viento",
+    "precipitation": "Lluvia en 3 horas",
+    "wind": "Viento",
+    "rain_week": "Lluvia en 7 días"
+  },
+  "day_titles": {
+    "temperature": "Temperatura máxima del día",
+    "precipitation": "Lluvia del día",
+    "wind": "Viento máximo del día"
+  },
+  "loading": "Cargando el pronóstico…",
+  "run": "NOAA GFS, corrida del {{day}}, {{hour}}"
+}

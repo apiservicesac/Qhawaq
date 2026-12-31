@@ -1,0 +1,38 @@
+{
+  "title": "Descargas",
+  "description": "Datos abiertos, con su fuente y su fecha. No hace falta cuenta.",
+  "place": "Lugar",
+  "whole_country": "Todo el Perú",
+  "search_place": "Buscar distrito, provincia o departamento…",
+  "dates": "Fechas",
+  "from_to": "{{start}} al {{end}}",
+  "format": "Formato",
+  "data": "Datos",
+  "source": "Fuente",
+  "most_per_file": "Máximo por archivo",
+  "longest_one": "{{count}} día",
+  "longest_many": "{{count}} días",
+  "longest_other": "{{count}} días",
+  "too_long": "Elija {{count}} días o menos.",
+  "download": "Descargar",
+  "download_dataset": "Descargar {{name}}",
+  "failed": "No se pudo descargar",
+  "names": {
+    "cells": "Resumen diario por celda",
+    "earthquakes": "Sismos",
+    "airport_observations": "Mediciones de aeropuertos",
+    "gullies": "Quebradas",
+    "river_floods": "Crecidas de ríos",
+    "wildfires": "Incendios",
+    "weather_warnings": "Avisos del tiempo"
+  },
+  "details": {
+    "cells": "Temperatura, lluvia, viento, niveles y sismos",
+    "earthquakes": "Lugar, magnitud y profundidad",
+    "airport_observations": "Temperatura, viento y presión",
+    "gullies": "Zonas por nivel",
+    "river_floods": "Zonas por nivel",
+    "wildfires": "Zonas por índice",
+    "weather_warnings": "Zonas por nivel"
+  }
+}

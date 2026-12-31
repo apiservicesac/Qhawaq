@@ -1,0 +1,48 @@
+{
+  "title": "Fuentes",
+  "description": "De dónde sale cada dato y cuándo se leyó por última vez.",
+  "data": "Dato",
+  "agency": "Entidad",
+  "read_every": "Se lee cada",
+  "last_reading": "Última lectura",
+  "state": "Estado",
+  "see_original": "Ver original",
+  "never": "Todavía no",
+  "states": {
+    "current": "Al día",
+    "late": "Atrasada",
+    "failing": "No responde",
+    "waiting": "En espera"
+  },
+  "every": {
+    "minutes_one": "{{count}} minuto",
+    "minutes_many": "{{count}} minutos",
+    "minutes_other": "{{count}} minutos",
+    "hours_one": "{{count}} hora",
+    "hours_many": "{{count}} horas",
+    "hours_other": "{{count}} horas",
+    "days_one": "{{count}} día",
+    "days_many": "{{count}} días",
+    "days_other": "{{count}} días",
+    "years_one": "{{count}} año",
+    "years_many": "{{count}} años",
+    "years_other": "{{count}} años"
+  },
+  "names": {
+    "ign_boundaries": "Departamentos, provincias y distritos",
+    "terrain_cells": "Altitud del terreno",
+    "senamhi_weather_warnings": "Avisos del tiempo",
+    "senamhi_gullies": "Activación de quebradas",
+    "senamhi_wildfires": "Índice de incendios",
+    "senamhi_river_floods": "Crecidas de ríos",
+    "igp_earthquakes": "Sismos reportados",
+    "usgs_earthquakes": "Sismos, si el IGP no responde",
+    "noaa_gfs": "Pronóstico GFS, siete días",
+    "noaa_metar": "Mediciones de aeropuertos",
+    "senamhi_stations": "Red de estaciones",
+    "nasa_eonet": "Eventos naturales"
+  },
+  "agencies": {
+    "ign_boundaries": "IGN, por OCHA"
+  }
+}

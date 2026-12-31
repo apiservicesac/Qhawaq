@@ -1,0 +1,28 @@
+{
+  "title": "Para programar",
+  "description": "La misma información del mapa, para su sistema, su mapa o su asistente de IA.",
+  "copy": "Copiar",
+  "copied": "Copiado",
+  "license": "Código abierto, licencia Apache 2.0.",
+  "limit": "Límite: 60 consultas por minuto.",
+  "read_guide": "Leer la guía",
+  "see_code": "Ver el código",
+  "doors": {
+    "api": {
+      "title": "API",
+      "description": "Todo lo de una coordenada en una sola consulta. Sin llave."
+    },
+    "assistants": {
+      "title": "Asistentes de IA",
+      "description": "Conecte Claude u otro asistente y pregunte en español."
+    },
+    "tiles": {
+      "title": "Teselas para su mapa",
+      "description": "Las mismas capas, listas para MapLibre o Leaflet."
+    },
+    "services": {
+      "title": "QGIS y ArcGIS",
+      "description": "Agregue el servicio WMS o WFS con esta dirección."
+    }
+  }
+}

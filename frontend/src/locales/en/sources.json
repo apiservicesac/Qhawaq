@@ -1,0 +1,48 @@
+{
+  "title": "Sources",
+  "description": "Where each piece of data comes from and when it was last read.",
+  "data": "Data",
+  "agency": "Agency",
+  "read_every": "Read every",
+  "last_reading": "Last reading",
+  "state": "State",
+  "see_original": "See original",
+  "never": "Not yet",
+  "states": {
+    "current": "Up to date",
+    "late": "Late",
+    "failing": "Not answering",
+    "waiting": "Waiting"
+  },
+  "every": {
+    "minutes_one": "{{count}} minute",
+    "minutes_many": "{{count}} minutes",
+    "minutes_other": "{{count}} minutes",
+    "hours_one": "{{count}} hour",
+    "hours_many": "{{count}} hours",
+    "hours_other": "{{count}} hours",
+    "days_one": "{{count}} day",
+    "days_many": "{{count}} days",
+    "days_other": "{{count}} days",
+    "years_one": "{{count}} year",
+    "years_many": "{{count}} years",
+    "years_other": "{{count}} years"
+  },
+  "names": {
+    "ign_boundaries": "Departments, provinces and districts",
+    "terrain_cells": "Terrain altitude",
+    "senamhi_weather_warnings": "Weather warnings",
+    "senamhi_gullies": "Flash floods",
+    "senamhi_wildfires": "Wildfire index",
+    "senamhi_river_floods": "River floods",
+    "igp_earthquakes": "Reported earthquakes",
+    "usgs_earthquakes": "Earthquakes, if IGP does not answer",
+    "noaa_gfs": "GFS forecast, seven days",
+    "noaa_metar": "Airport measurements",
+    "senamhi_stations": "Station network",
+    "nasa_eonet": "Natural events"
+  },
+  "agencies": {
+    "ign_boundaries": "IGN, through OCHA"
+  }
+}

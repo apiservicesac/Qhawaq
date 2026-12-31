@@ -1,0 +1,28 @@
+{
+  "title": "For developers",
+  "description": "The same information of the map, for your system, your map or your AI assistant.",
+  "copy": "Copy",
+  "copied": "Copied",
+  "license": "Open source, Apache 2.0 license.",
+  "limit": "Limit: 60 requests a minute.",
+  "read_guide": "Read the guide",
+  "see_code": "See the code",
+  "doors": {
+    "api": {
+      "title": "API",
+      "description": "Everything about a coordinate in one request. No key."
+    },
+    "assistants": {
+      "title": "AI assistants",
+      "description": "Connect Claude or another assistant and ask in your language."
+    },
+    "tiles": {
+      "title": "Tiles for your map",
+      "description": "The same layers, ready for MapLibre or Leaflet."
+    },
+    "services": {
+      "title": "QGIS and ArcGIS",
+      "description": "Add the WMS or WFS service with this address."
+    }
+  }
+}

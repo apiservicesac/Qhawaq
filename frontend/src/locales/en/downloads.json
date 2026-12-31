@@ -1,0 +1,38 @@
+{
+  "title": "Downloads",
+  "description": "Open data, with its source and its date. No account needed.",
+  "place": "Place",
+  "whole_country": "All of Peru",
+  "search_place": "Search district, province or department…",
+  "dates": "Dates",
+  "from_to": "{{start}} to {{end}}",
+  "format": "Format",
+  "data": "Data",
+  "source": "Source",
+  "most_per_file": "Most per file",
+  "longest_one": "{{count}} day",
+  "longest_many": "{{count}} days",
+  "longest_other": "{{count}} days",
+  "too_long": "Choose {{count}} days or less.",
+  "download": "Download",
+  "download_dataset": "Download {{name}}",
+  "failed": "The download failed",
+  "names": {
+    "cells": "Daily summary by cell",
+    "earthquakes": "Earthquakes",
+    "airport_observations": "Airport measurements",
+    "gullies": "Flash floods",
+    "river_floods": "River floods",
+    "wildfires": "Wildfires",
+    "weather_warnings": "Weather warnings"
+  },
+  "details": {
+    "cells": "Temperature, rain, wind, levels and earthquakes",
+    "earthquakes": "Place, magnitude and depth",
+    "airport_observations": "Temperature, wind and pressure",
+    "gullies": "Areas by level",
+    "river_floods": "Areas by level",
+    "wildfires": "Areas by index",
+    "weather_warnings": "Areas by level"
+  }
+}

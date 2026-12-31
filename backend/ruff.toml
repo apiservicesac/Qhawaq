@@ -128,6 +128,7 @@ dummy-variable-rgx = "^(_+|(_+[a-zA-Z0-9_]*[a-zA-Z0-9]+?))$"
 "tests/*" = [
     "S101",    # assert in tests
     "PLR2004", # magic values in tests
+    "S314",    # the XML read in tests is our own
 ]
 
 [lint.isort]

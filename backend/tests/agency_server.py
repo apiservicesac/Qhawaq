@@ -18,5 +18,8 @@ class AgencyServer:
         self.requests.append(request)
         return self.answer(request)
 
+    def transport(self) -> httpx2.MockTransport:
+        return httpx2.MockTransport(self.handle)
+
     def downloader(self) -> Downloader:
-        return Downloader(httpx2.MockTransport(self.handle))
+        return Downloader(self.transport())

@@ -23,6 +23,9 @@ from qhawaq.modules.archive.table_archive import TableArchive
 from qhawaq.modules.earthquakes.earthquake import Earthquake
 from qhawaq.modules.earthquakes.repository import EarthquakeRepository
 from qhawaq.modules.earthquakes.seismic_agency import SeismicAgency
+from qhawaq.modules.forecast.forecast_grid import ForecastGrid
+from qhawaq.modules.forecast.forecast_run import ForecastRun
+from qhawaq.modules.forecast.forecast_store import ForecastStore
 from qhawaq.modules.hazards.bulletin_archive import BulletinArchive
 from qhawaq.modules.hazards.hazard_bulletin import HazardBulletin
 from qhawaq.modules.hazards.hazard_kind import HazardKind
@@ -105,6 +108,13 @@ class PublicApi:
         self.save_terrain(self.LIMA)
         row = {"cell": [self.CELL, h3.latlng_to_cell(-13.52, -71.97, CELL_RESOLUTION)], "gully_level": [3, None]}
         await self.archive.save(f"cells/day={self.today}/cells.parquet", pyarrow.table(row))
+
+    async def save_forecast(self) -> None:
+        shape = (len(ForecastGrid.latitudes()), len(ForecastGrid.longitudes()))
+        grids = numpy.full((2, *shape), 20.12)
+        issued_at = datetime(2026, 12, 30, 18, tzinfo=UTC)
+        run = ForecastRun(issued_at, [3, 6], grids, grids, grids, grids, numpy.full(shape, 100.0))
+        await ForecastStore(self.storage).save(run)
 
     async def save_bulletin(self, forecast_day: int, level: int) -> None:
         flooded = box(-77.05, -12.07, -77.01, -12.03)

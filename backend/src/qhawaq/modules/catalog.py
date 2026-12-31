@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dooservice_kernel.registry import Module
 
+from .access.module import AccessModule
 from .archive.module import ArchiveModule
 from .earthquakes.module import EarthquakesModule
 from .forecast.module import ForecastModule
@@ -18,9 +19,10 @@ class ModuleCatalog:
     @staticmethod
     def enabled() -> list[Module]:
         return [
+            AccessModule(),
             SourcesModule(),
-            PlacesModule(),
             ArchiveModule(),
+            PlacesModule(),
             HazardsModule(),
             EarthquakesModule(),
             ForecastModule(),

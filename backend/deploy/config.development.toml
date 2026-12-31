@@ -11,3 +11,6 @@ directory = "/var/lib/qhawaq"
 
 [session]
 secret = "local-development-only-never-use-this-value-in-a-deployment"
+
+[cors]
+origins = ["*"]

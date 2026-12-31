@@ -13,7 +13,7 @@ secret = "CHANGE_ME_64_RANDOM_CHARACTERS"
 cookie_secure = true
 
 [cors]
-origins = ["https://example.org"]
+origins = ["*"]        # an open API: any page may read it
 
 [sources]
 collect = true        # only one process collects: turn it off in the others
@@ -21,3 +21,10 @@ keep_runs_days = 30   # how long the record of each visit is kept
 
 [archive]
 directory = "/var/lib/qhawaq"
+
+[access]
+queries_per_minute = 60
+downloads_per_minute = 10
+
+[network]
+client_address_header = ""   # "cf-connecting-ip" only behind Cloudflare

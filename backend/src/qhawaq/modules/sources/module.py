@@ -11,6 +11,7 @@ from dooservice_kernel.registry import Listener, Module
 from fastapi import FastAPI
 
 from .config import SourcesConfig
+from .constants import SECONDS_BETWEEN_CHECKS, SECONDS_BETWEEN_CLEANUPS
 from .downloader import Downloader
 from .parsing_process import ParsingProcess
 from .repository import CollectionRunRepository
@@ -27,9 +28,6 @@ class SourcesModule(Module):
     orm_model_modules = ("qhawaq.modules.sources.models",)
     config_sections = (SourcesConfig,)
     provides = (SourceCatalog, Downloader, ParsingProcess)
-
-    SECONDS_BETWEEN_CHECKS = 20
-    SECONDS_BETWEEN_CLEANUPS = 86400
 
     def __init__(self) -> None:
         self.runs = CollectionRunRepository()
@@ -58,11 +56,11 @@ class SourcesModule(Module):
             Periodic(
                 f"visits to {server}",
                 ServerVisits(sources, self.runs, collector, schedule).visit_due,
-                every=self.SECONDS_BETWEEN_CHECKS,
+                every=SECONDS_BETWEEN_CHECKS,
             )
             for server, sources in catalog.by_server().items()
         ]
 
     def cleanup(self, keep_days: int) -> Periodic:
         cleanup = RunCleanup(self.runs, timedelta(days=keep_days))
-        return Periodic("old collection runs", cleanup.forget_old, every=self.SECONDS_BETWEEN_CLEANUPS)
+        return Periodic("old collection runs", cleanup.forget_old, every=SECONDS_BETWEEN_CLEANUPS)

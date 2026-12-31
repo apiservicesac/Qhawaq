@@ -8,15 +8,13 @@ import shutil
 import numpy
 import zarr
 
+from .constants import CELLS_PER_CHUNK
 from .forecast_grid import ForecastGrid
 from .forecast_run import ForecastRun
 
 
 class ForecastStore:
     """Keeps each run in its own Zarr group. A run appears in its place only once complete."""
-
-    CELLS_PER_CHUNK = 16
-    TEMPORARY_SUFFIX = ".incomplete"
 
     def __init__(self, directory: Path) -> None:
         self.directory = directory
@@ -32,12 +30,12 @@ class ForecastStore:
 
     def write(self, run: ForecastRun) -> None:
         location = self.location(run.issued_at)
-        temporary = location.with_suffix(self.TEMPORARY_SUFFIX)
+        temporary = location.with_suffix(".incomplete")
         shutil.rmtree(temporary, ignore_errors=True)
         group = zarr.open_group(temporary, mode="w")
         group.attrs["model"] = "NOAA GFS 0.25"
         group.attrs["issued_at"] = run.issued_at.isoformat()
-        chunks = (len(run.hours), self.CELLS_PER_CHUNK, self.CELLS_PER_CHUNK)
+        chunks = (len(run.hours), CELLS_PER_CHUNK, CELLS_PER_CHUNK)
         group.create_array("hour", data=numpy.array(run.hours, dtype=numpy.int16))
         group.create_array("latitude", data=ForecastGrid.latitudes())
         group.create_array("longitude", data=ForecastGrid.longitudes())

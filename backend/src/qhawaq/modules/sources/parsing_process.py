@@ -6,20 +6,18 @@ from concurrent.futures import ProcessPoolExecutor
 from concurrent.futures.process import BrokenProcessPool
 from functools import partial
 
+from .constants import PARSING_TASKS_PER_WORKER, PARSING_WORKERS
 from .errors import SourceDataError
 
 
 class ParsingProcess:
     """Runs heavy parsing outside the process that answers the API, so it never waits."""
 
-    WORKERS = 2
-    TASKS_BEFORE_RENEWAL = 40
-
     def __init__(self) -> None:
         self.executor = self.new_executor()
 
     def new_executor(self) -> ProcessPoolExecutor:
-        return ProcessPoolExecutor(self.WORKERS, max_tasks_per_child=self.TASKS_BEFORE_RENEWAL)
+        return ProcessPoolExecutor(PARSING_WORKERS, max_tasks_per_child=PARSING_TASKS_PER_WORKER)
 
     async def start(self) -> None:
         """The workers start by themselves, with the first task."""

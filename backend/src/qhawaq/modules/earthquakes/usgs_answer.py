@@ -2,19 +2,21 @@ from __future__ import annotations
 
 import msgspec
 
+from .constants import USGS_COLUMNS
 
-class UsgsProperties(msgspec.Struct, frozen=True):
-    occurred_milliseconds: int = msgspec.field(name="time")
-    magnitude: float | None = msgspec.field(name="mag")
-    place: str | None = None
+
+class UsgsProperties(msgspec.Struct, frozen=True, rename=USGS_COLUMNS):
+    occurred_milliseconds: int
+    magnitude: float | None
+    place: str | None
 
 
 class UsgsGeometry(msgspec.Struct, frozen=True):
     coordinates: tuple[float, float, float | None]
 
 
-class UsgsFeature(msgspec.Struct, frozen=True):
-    code: str = msgspec.field(name="id")
+class UsgsFeature(msgspec.Struct, frozen=True, rename=USGS_COLUMNS):
+    code: str
     properties: UsgsProperties
     geometry: UsgsGeometry
 

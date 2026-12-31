@@ -15,19 +15,22 @@ container of `compose.yml`.
 
 ## Code rules
 
-- Behaviour lives in classes. No module-level functions, variables or constants: a constant
-  is an attribute of the class that owns it.
+- Behaviour lives in classes. No module-level functions or variables.
+- The constants of a module live in its `constants.py`, and nowhere else. A value used once
+  that already reads clearly is written where it is used.
 - One responsibility per file, class and method.
 - No name starts with an underscore, except those Python or a library require.
 - Names say what they hold. No abbreviations and no one, two or three letter names.
 - Comments and docstrings only for what the code cannot say.
-- Code, commits and repository documentation are in English.
+- Everything is in English: code, field names, routes, API answers, commits and repository
+  documentation. The names an agency gives to its columns appear only in `constants.py`,
+  beside ours.
 
 ## Modules
 
 A feature is a kernel module in `backend/src/qhawaq/modules/<name>`, registered in
 `ModuleCatalog`. It holds only the files it needs: `module`, `router`, `service`,
-`repository`, `models`, `schemas`, `domain`, `errors`, `config` and `dependencies`.
+`repository`, `models`, `schemas`, `domain`, `errors`, `config`, `constants` and `dependencies`.
 A module imports only from the modules listed before it in the catalog.
 
 ## Database

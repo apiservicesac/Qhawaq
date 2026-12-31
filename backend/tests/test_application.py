@@ -27,22 +27,22 @@ class TestApplication:
                 AsyncClient(transport=ASGITransport(application), base_url="http://qhawaq.test") as client,
             ):
                 response = await client.get("/health/ready")
-                sources = await client.get("/v1/fuentes")
+                sources = await client.get("/v1/sources")
 
             assert response.status_code == 200
             assert response.json() == {"status": "ready", "checks": {"database": "ok"}}
-            assert {source["fuente"]: source["estado"] for source in sources.json()} == dict.fromkeys(
+            assert {source["name"]: source["state"] for source in sources.json()} == dict.fromkeys(
                 (
-                    "ign_limites",
-                    "senamhi_avisos",
-                    "senamhi_quebradas",
-                    "senamhi_incendios",
-                    "senamhi_crecidas",
-                    "senamhi_estaciones",
-                    "igp_sismos",
-                    "usgs_sismos",
+                    "ign_boundaries",
+                    "senamhi_weather_warnings",
+                    "senamhi_gullies",
+                    "senamhi_wildfires",
+                    "senamhi_river_floods",
+                    "senamhi_stations",
+                    "igp_earthquakes",
+                    "usgs_earthquakes",
                     "noaa_gfs",
                     "noaa_metar",
                 ),
-                "sin_datos",
+                "waiting",
             )

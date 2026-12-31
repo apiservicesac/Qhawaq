@@ -3,14 +3,12 @@ from __future__ import annotations
 from dooservice_kernel.config import Config
 from dooservice_kernel.registry import ModuleRegistry
 
+from qhawaq.constants import CONFIG_OVERRIDE_PREFIX, CONFIG_PATH_VARIABLE
 from qhawaq.modules.catalog import ModuleCatalog
 
 
 class QhawaqSettings:
-    PATH_VARIABLE = "QHAWAQ_CONFIG"
-    OVERRIDE_PREFIX = "QHAWAQ"
-
-    @classmethod
-    def load(cls) -> Config:
+    @staticmethod
+    def load() -> Config:
         sections = ModuleRegistry(ModuleCatalog.enabled()).config_sections()
-        return Config.load(sections, cls.PATH_VARIABLE, cls.OVERRIDE_PREFIX)
+        return Config.load(sections, CONFIG_PATH_VARIABLE, CONFIG_OVERRIDE_PREFIX)

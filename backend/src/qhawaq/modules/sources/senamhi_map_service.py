@@ -2,15 +2,12 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
+from .constants import SENAMHI_ADDRESS
 from .downloader import Downloader
 
 
 class SenamhiMapService:
     """SENAMHI's public WFS."""
-
-    SERVER = "senamhi"
-    AGENCY = "SENAMHI"
-    ADDRESS = "https://idesep.senamhi.gob.pe/geoserver/ows"
 
     def __init__(self, downloader: Downloader) -> None:
         self.downloader = downloader
@@ -25,4 +22,4 @@ class SenamhiMapService:
         }
         if only:
             parameters["propertyName"] = ",".join(only)
-        return await self.downloader.read(self.ADDRESS, parameters)
+        return await self.downloader.read(SENAMHI_ADDRESS, parameters)

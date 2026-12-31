@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from datetime import date, datetime
 from hashlib import sha256
-from typing import ClassVar
 
 import msgspec
 from shapely import Polygon, box
@@ -14,6 +13,7 @@ from qhawaq.modules.sources.geojson import GeoJson
 from qhawaq.shared.peru_time import PeruTime
 from qhawaq.shared.polygon_parts import PolygonParts
 
+from .constants import ALLOWED_EXTENT
 from .hazard_bulletin import HazardBulletin
 from .hazard_layer import HazardLayer
 from .hazard_level import HazardLevel
@@ -22,8 +22,6 @@ from .hazard_zone import HazardZone
 
 class BulletinReader:
     """Reads a SENAMHI layer. Every zone it receives is in the bulletin, whatever its level."""
-
-    ALLOWED_EXTENT: ClassVar[Polygon] = box(-86, -22, -64, 4)
 
     def __init__(self, layer: HazardLayer) -> None:
         self.layer = layer
@@ -61,7 +59,7 @@ class BulletinReader:
         )
 
     def polygons(self, shape: BaseGeometry) -> list[Polygon]:
-        if not self.ALLOWED_EXTENT.covers(box(*shape.bounds)):
+        if not ALLOWED_EXTENT.covers(box(*shape.bounds)):
             raise SourceDataError(f"{self.layer.layer}: a zone lies outside Peru, at {shape.bounds}")
         return PolygonParts.of(shape)
 

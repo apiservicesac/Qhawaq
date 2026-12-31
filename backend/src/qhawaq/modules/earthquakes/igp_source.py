@@ -8,6 +8,7 @@ from qhawaq.modules.sources.collection import Collection
 from qhawaq.modules.sources.downloader import Downloader
 from qhawaq.modules.sources.source import Source
 
+from .constants import IGP_ADDRESS, IGP_COLUMNS
 from .earthquake import Earthquake
 from .igp_answer import IgpAnswer, IgpAttributes
 from .repository import EarthquakeRepository
@@ -16,13 +17,11 @@ from .seismic_agency import SeismicAgency
 
 
 class IgpSource(Source):
-    name = "igp_sismos"
-    title = "Sismos reportados"
+    name = "igp_earthquakes"
+    title = "Reported earthquakes"
     agency = SeismicAgency.IGP
     server = "igp"
     interval = timedelta(minutes=2)
-
-    ADDRESS = "https://ide.igp.gob.pe/arcgis/rest/services/monitoreocensis/SismosReportados/MapServer/0/query"
 
     def __init__(self, downloader: Downloader, earthquakes: EarthquakeRepository, window: RevisionWindow) -> None:
         self.downloader = downloader
@@ -32,12 +31,12 @@ class IgpSource(Source):
     async def collect(self) -> Collection:
         since = await self.window.start(SeismicAgency.IGP)
         answer = await self.downloader.read_json(
-            self.ADDRESS,
+            IGP_ADDRESS,
             IgpAnswer,
             {
-                "where": f"{IgpAttributes.EVENT_DATE_COLUMN} >= timestamp '{since:%Y-%m-%d %H:%M:%S}'",
-                "outFields": ",".join(IgpAttributes.columns()),
-                "orderByFields": f"{IgpAttributes.EVENT_DATE_COLUMN} ASC",
+                "where": f"{IGP_COLUMNS['occurred_milliseconds']} >= timestamp '{since:%Y-%m-%d %H:%M:%S}'",
+                "outFields": ",".join(IGP_COLUMNS.values()),
+                "orderByFields": f"{IGP_COLUMNS['occurred_milliseconds']} ASC",
                 "returnGeometry": "false",
                 "f": "json",
             },

@@ -1,27 +1,19 @@
 from __future__ import annotations
 
-from typing import ClassVar
-
 import msgspec
 
+from .constants import IGP_COLUMNS
 
-class IgpAttributes(msgspec.Struct, frozen=True):
-    """Our names for the columns of the IGP, whose own spelling is only here."""
 
-    EVENT_DATE_COLUMN: ClassVar[str] = "fechaevento"
-
+class IgpAttributes(msgspec.Struct, frozen=True, rename=IGP_COLUMNS):
     code: str
-    occurred_milliseconds: int = msgspec.field(name=EVENT_DATE_COLUMN)
-    latitude: float = msgspec.field(name="lat")
-    longitude: float = msgspec.field(name="lon")
-    depth: float | None = msgspec.field(name="prof")
-    magnitude: float | None = msgspec.field(name="magnitud")
-    reference: str | None = msgspec.field(name="ref")
-    intensity: str | None = msgspec.field(name="int_")
-
-    @classmethod
-    def columns(cls) -> list[str]:
-        return [field.encode_name for field in msgspec.structs.fields(cls)]
+    occurred_milliseconds: int
+    latitude: float
+    longitude: float
+    depth: float | None
+    magnitude: float | None
+    reference: str | None
+    intensity: str | None
 
 
 class IgpFeature(msgspec.Struct, frozen=True):

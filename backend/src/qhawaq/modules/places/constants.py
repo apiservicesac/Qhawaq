@@ -1,0 +1,17 @@
+from __future__ import annotations
+
+from .place_level import PlaceLevel
+
+BOUNDARY_DATASET_ADDRESS = "https://data.humdata.org/api/3/action/package_show"
+BOUNDARY_DATASET = "cod-ab-per"
+BOUNDARY_FILE = "per_admin_boundaries.geojson.zip"
+# How OCHA numbers the levels in the names of its files and columns.
+BOUNDARY_LEVEL_NUMBERS = {PlaceLevel.DEPARTMENT: 1, PlaceLevel.PROVINCE: 2, PlaceLevel.DISTRICT: 3}
+FEWEST_PLACES = {PlaceLevel.DEPARTMENT: 25, PlaceLevel.PROVINCE: 196, PlaceLevel.DISTRICT: 1873}
+
+CELL_RESOLUTION = 5
+
+TERRAIN_ADDRESS = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium"
+# At this zoom a pixel covers about 150 meters.
+TERRAIN_ZOOM = 10
+SIMULTANEOUS_TILES = 8

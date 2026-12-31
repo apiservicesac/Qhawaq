@@ -8,7 +8,7 @@ import pytest
 
 from qhawaq.modules.hazards.bulletin_collector import BulletinCollector
 from qhawaq.modules.hazards.bulletin_reader import BulletinReader
-from qhawaq.modules.hazards.hazard_layers import HazardLayers
+from qhawaq.modules.hazards.constants import GULLY_LAYER, WEATHER_WARNING_LAYER
 from qhawaq.modules.hazards.hazard_level import HazardLevel
 from qhawaq.modules.hazards.repository import HazardRepository
 from qhawaq.modules.sources.errors import SourceDataError
@@ -49,15 +49,15 @@ class TestHazardBulletins:
             service = SenamhiMapService(server.downloader())
             collector = BulletinCollector(service, parsing, HazardRepository())
 
-            first = await collector.collect(HazardLayers.GULLIES)
+            first = await collector.collect(GULLY_LAYER)
             assert (first.records, len(server.requests)) == (1, 2)
             assert first.data_time == datetime(2026, 12, 30, 5, tzinfo=UTC)
 
-            assert (await collector.collect(HazardLayers.GULLIES)).records == 1
+            assert (await collector.collect(GULLY_LAYER)).records == 1
             assert len(server.requests) == 3
 
             layer.level = "Nivel 4"
-            await collector.collect(HazardLayers.GULLIES)
+            await collector.collect(GULLY_LAYER)
             await parsing.stop()
 
             assert len(server.requests) == 5
@@ -66,12 +66,12 @@ class TestHazardBulletins:
             assert await database.fetch_value("SELECT count(*) FROM hazard_areas") == 1
 
     def test_no_zones_is_a_bulletin_and_not_an_error(self) -> None:
-        bulletin = BulletinReader(HazardLayers.WEATHER).read(b'{"features": [], "crs": null}')
+        bulletin = BulletinReader(WEATHER_WARNING_LAYER).read(b'{"features": [], "crs": null}')
         assert bulletin.zones == []
 
     def test_crossed_lines_are_repaired(self) -> None:
         content = SenamhiLayer(ring=SenamhiLayer.CROSSED_LINES).content()
-        bulletin = BulletinReader(HazardLayers.GULLIES).read(content)
+        bulletin = BulletinReader(GULLY_LAYER).read(content)
         assert bulletin.valid_on == date(2026, 12, 30)
         assert len(bulletin.zones[0].areas) == 2
         assert all(area.is_valid for area in bulletin.zones[0].areas)
@@ -79,7 +79,7 @@ class TestHazardBulletins:
     @pytest.mark.parametrize("content", [b"<ServiceException/>", SenamhiLayer(ring=SenamhiLayer.IN_CHILE).content()])
     def test_an_answer_that_cannot_be_true_is_refused(self, content: bytes) -> None:
         with pytest.raises(SourceDataError):
-            BulletinReader(HazardLayers.GULLIES).read(content)
+            BulletinReader(GULLY_LAYER).read(content)
 
     def test_levels_of_every_layer_become_numbers(self) -> None:
         labels = ("Nivel 3", "MUY ALTO", "2", "Rojo")

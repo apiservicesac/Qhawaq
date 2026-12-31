@@ -10,7 +10,7 @@ value carries its source, its date and a link to the original.
 ## Status
 
 Under construction. The backend collects its ten sources on its own and reports how
-each one is doing at `/v1/fuentes`. History and calculations come next.
+each one is doing at `/v1/sources`. History and calculations come next.
 
 ## Run it
 

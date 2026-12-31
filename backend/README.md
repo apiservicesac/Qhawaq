@@ -17,20 +17,20 @@ The API answers on `http://127.0.0.1:3100`, with its documentation at `/docs`.
 
 | Source | Every | What it brings |
 |---|---|---|
-| `ign_limites` | year | Departments, provinces and districts, with their altitude and H3 cell |
-| `senamhi_crecidas` | 3 hours | River floods, seven days |
-| `senamhi_quebradas` | 3 hours | Gully activation |
-| `senamhi_incendios` | 3 hours | Wildfire weather index |
-| `senamhi_avisos` | 3 hours | National weather warnings |
-| `senamhi_estaciones` | 30 days | Weather stations |
-| `igp_sismos` | 2 minutes | Earthquakes |
-| `usgs_sismos` | 5 minutes | Earthquakes, used when the IGP fails three times in a row |
+| `ign_boundaries` | year | Departments, provinces and districts, with their altitude and H3 cell |
+| `senamhi_river_floods` | 3 hours | River floods, seven days |
+| `senamhi_gullies` | 3 hours | Gully activation |
+| `senamhi_wildfires` | 3 hours | Wildfire weather index |
+| `senamhi_weather_warnings` | 3 hours | National weather warnings |
+| `senamhi_stations` | 30 days | Weather stations |
+| `igp_earthquakes` | 2 minutes | Earthquakes |
+| `usgs_earthquakes` | 5 minutes | Earthquakes, used when the IGP fails three times in a row |
 | `noaa_gfs` | 30 minutes | GFS forecast, seven days. Each run is downloaded once |
 | `noaa_metar` | hour | Airport measurements |
 
 Sources on the same server are visited one at a time. One that fails is tried again after a
 minute, then after two, four and so on up to its own interval, and the rest carry on.
-`GET /v1/fuentes` tells the state of each.
+`GET /v1/sources` tells the state of each.
 
 To add a source, extend `Source` in its module and register it in the `SourceCatalog`.
 

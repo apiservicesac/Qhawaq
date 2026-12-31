@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 
 from qhawaq.modules.sources.collection import Collection
 from qhawaq.modules.sources.parsing_process import ParsingProcess
@@ -8,6 +8,7 @@ from qhawaq.modules.sources.senamhi_map_service import SenamhiMapService
 from qhawaq.shared.peru_time import PeruTime
 
 from .bulletin_reader import BulletinReader
+from .constants import FULL_DOWNLOAD_EVERY
 from .hazard_layer import HazardLayer
 from .models import HazardBulletinModel
 from .repository import HazardRepository
@@ -16,8 +17,6 @@ from .repository import HazardRepository
 class BulletinCollector:
     """Asks first for the levels and dates of a layer, under a kilobyte, and downloads its
     zones only when those changed or a day has passed."""
-
-    FULL_DOWNLOAD_EVERY = timedelta(days=1)
 
     def __init__(self, service: SenamhiMapService, parsing: ParsingProcess, hazards: HazardRepository) -> None:
         self.service = service
@@ -36,4 +35,4 @@ class BulletinCollector:
 
     def still_holds(self, latest: HazardBulletinModel, signature: str) -> bool:
         age = datetime.now(UTC) - latest.collected_at
-        return latest.signature == signature and age < self.FULL_DOWNLOAD_EVERY
+        return latest.signature == signature and age < FULL_DOWNLOAD_EVERY

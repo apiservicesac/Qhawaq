@@ -8,6 +8,7 @@ from qhawaq.modules.sources.collection import Collection
 from qhawaq.modules.sources.downloader import Downloader
 from qhawaq.modules.sources.source import Source
 
+from .constants import USGS_ADDRESS
 from .earthquake import Earthquake
 from .repository import EarthquakeRepository
 from .revision_window import RevisionWindow
@@ -16,13 +17,11 @@ from .usgs_answer import UsgsAnswer, UsgsFeature
 
 
 class UsgsSource(Source):
-    name = "usgs_sismos"
-    title = "Sismos en el Perú y su entorno"
+    name = "usgs_earthquakes"
+    title = "Earthquakes in and around Peru"
     agency = SeismicAgency.USGS
     server = "usgs"
     interval = timedelta(minutes=5)
-
-    ADDRESS = "https://earthquake.usgs.gov/fdsnws/event/1/query"
 
     def __init__(self, downloader: Downloader, earthquakes: EarthquakeRepository, window: RevisionWindow) -> None:
         self.downloader = downloader
@@ -32,7 +31,7 @@ class UsgsSource(Source):
     async def collect(self) -> Collection:
         since = await self.window.start(SeismicAgency.USGS)
         answer = await self.downloader.read_json(
-            self.ADDRESS,
+            USGS_ADDRESS,
             UsgsAnswer,
             {
                 "format": "geojson",

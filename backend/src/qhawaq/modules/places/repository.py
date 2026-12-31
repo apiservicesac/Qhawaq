@@ -7,8 +7,6 @@ from .place import Place
 
 
 class PlaceRepository:
-    ROWS_PER_INSERT = 200
-
     async def save(self, places: Sequence[Place], altitudes: Mapping[str, float]) -> None:
         await PlaceModel.bulk_create(
             [
@@ -23,7 +21,6 @@ class PlaceRepository:
                 )
                 for place in places
             ],
-            batch_size=self.ROWS_PER_INSERT,
             on_conflict=("code",),
             update_fields=("level", "name", "area", "center", "cell", "altitude_meters"),
         )

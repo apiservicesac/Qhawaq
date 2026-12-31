@@ -5,17 +5,17 @@ from datetime import timedelta
 from typing import ClassVar
 
 from qhawaq.modules.sources.collection import Collection
-from qhawaq.modules.sources.senamhi_map_service import SenamhiMapService
+from qhawaq.modules.sources.constants import SENAMHI_AGENCY, SENAMHI_SERVER
 from qhawaq.modules.sources.source import Source
 
 from .bulletin_collector import BulletinCollector
+from .constants import GULLY_LAYER, RIVER_FLOOD_LAYERS, WEATHER_WARNING_LAYER, WILDFIRE_LAYER
 from .hazard_layer import HazardLayer
-from .hazard_layers import HazardLayers
 
 
 class HazardSource(Source):
-    agency = SenamhiMapService.AGENCY
-    server = SenamhiMapService.SERVER
+    agency = SENAMHI_AGENCY
+    server = SENAMHI_SERVER
     interval = timedelta(hours=3)
     layers: ClassVar[Sequence[HazardLayer]]
 
@@ -28,24 +28,24 @@ class HazardSource(Source):
 
 
 class RiverFloodSource(HazardSource):
-    name = "senamhi_crecidas"
-    title = "Crecidas de ríos, SONICS"
-    layers = HazardLayers.RIVER_FLOODS
+    name = "senamhi_river_floods"
+    title = "River floods, SONICS"
+    layers = RIVER_FLOOD_LAYERS
 
 
 class GullySource(HazardSource):
-    name = "senamhi_quebradas"
-    title = "Activación de quebradas"
-    layers = (HazardLayers.GULLIES,)
+    name = "senamhi_gullies"
+    title = "Gully activation"
+    layers = (GULLY_LAYER,)
 
 
 class WildfireSource(HazardSource):
-    name = "senamhi_incendios"
-    title = "Índice meteorológico de incendios"
-    layers = (HazardLayers.WILDFIRES,)
+    name = "senamhi_wildfires"
+    title = "Wildfire weather index"
+    layers = (WILDFIRE_LAYER,)
 
 
 class WeatherWarningSource(HazardSource):
-    name = "senamhi_avisos"
-    title = "Avisos meteorológicos nacionales"
-    layers = (HazardLayers.WEATHER,)
+    name = "senamhi_weather_warnings"
+    title = "National weather warnings"
+    layers = (WEATHER_WARNING_LAYER,)

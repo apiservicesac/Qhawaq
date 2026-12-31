@@ -9,20 +9,17 @@ from qhawaq.modules.sources.downloader import Downloader
 from qhawaq.modules.sources.source import Source
 
 from .airport_report import AirportReport
+from .constants import AIRPORT_ADDRESS
 from .models import AirportObservationModel
 from .repository import ObservationRepository
 
 
 class AirportSource(Source):
     name = "noaa_metar"
-    title = "Mediciones de aeropuertos, METAR"
+    title = "Airport measurements, METAR"
     agency = "NOAA"
     server = "aviation_weather"
     interval = timedelta(hours=1)
-
-    ADDRESS = "https://aviationweather.gov/api/data/metar"
-    EXTENT = "-18.5,-81.5,0,-68.5"
-    HOURS_ASKED = "24"
 
     def __init__(self, downloader: Downloader, observations: ObservationRepository) -> None:
         self.downloader = downloader
@@ -30,7 +27,7 @@ class AirportSource(Source):
 
     async def collect(self) -> Collection:
         reports = await self.downloader.read_json(
-            self.ADDRESS, list[AirportReport], {"bbox": self.EXTENT, "format": "json", "hours": self.HOURS_ASKED}
+            AIRPORT_ADDRESS, list[AirportReport], {"bbox": "-18.5,-81.5,0,-68.5", "format": "json", "hours": "24"}
         )
         latest_versions = {(report.airport, report.observed_seconds): report for report in reversed(reports)}
         await self.observations.save_airports([self.observation(report) for report in latest_versions.values()])

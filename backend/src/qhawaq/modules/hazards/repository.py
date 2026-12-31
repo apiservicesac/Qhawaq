@@ -11,8 +11,6 @@ from .models import HazardAreaModel, HazardBulletinModel, HazardZoneModel
 
 
 class HazardRepository:
-    AREAS_PER_INSERT = 500
-
     async def latest(self, layer: HazardLayer) -> HazardBulletinModel | None:
         return (
             await HazardBulletinModel.filter(kind=layer.kind, forecast_day=layer.forecast_day)
@@ -50,5 +48,4 @@ class HazardRepository:
                 )
                 await HazardAreaModel.bulk_create(
                     [HazardAreaModel(zone=stored_zone, area=area) for area in zone.areas],
-                    batch_size=self.AREAS_PER_INSERT,
                 )

@@ -1,17 +1,16 @@
 from __future__ import annotations
 
 import asyncio
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 import logging
 
+from .constants import LONGEST_VISIT
 from .repository import CollectionRunRepository
 from .source import Source
 
 
 class SourceCollector:
     """Visits one source and records how it went. A failure never reaches the other sources."""
-
-    LONGEST_VISIT = timedelta(minutes=45)
 
     def __init__(self, runs: CollectionRunRepository) -> None:
         self.runs = runs
@@ -20,7 +19,7 @@ class SourceCollector:
     async def visit(self, source: Source) -> None:
         started_at = datetime.now(UTC)
         try:
-            async with asyncio.timeout(self.LONGEST_VISIT.total_seconds()):
+            async with asyncio.timeout(LONGEST_VISIT.total_seconds()):
                 collection = await source.collect()
         except Exception as error:
             self.log.warning("%s failed", source.name, exc_info=True)

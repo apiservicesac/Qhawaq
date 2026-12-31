@@ -1,10 +1,11 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import ClassVar, Self
+from typing import Self
 
 import msgspec
 
+from .constants import INTERVALS_UNTIL_LATE
 from .source import Source
 from .source_history import SourceHistory
 from .source_state import SourceState
@@ -12,8 +13,6 @@ from .source_state import SourceState
 
 class SourceReport(msgspec.Struct, frozen=True):
     """A source as anyone may check it."""
-
-    INTERVALS_UNTIL_LATE: ClassVar[int] = 2
 
     name: str
     title: str
@@ -39,6 +38,6 @@ class SourceReport(msgspec.Struct, frozen=True):
             return SourceState.FAILING
         if history.last_success_at is None:
             return SourceState.WAITING
-        if now - history.last_success_at > source.interval * cls.INTERVALS_UNTIL_LATE:
+        if now - history.last_success_at > source.interval * INTERVALS_UNTIL_LATE:
             return SourceState.LATE
         return SourceState.CURRENT

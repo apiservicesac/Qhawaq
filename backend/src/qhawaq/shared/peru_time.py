@@ -1,22 +1,21 @@
 from __future__ import annotations
 
 from datetime import date, datetime, time
-from zoneinfo import ZoneInfo
+
+from qhawaq.shared.constants import PERU_ZONE
 
 
 class PeruTime:
-    ZONE = ZoneInfo("America/Lima")
+    @staticmethod
+    def today() -> date:
+        return datetime.now(PERU_ZONE).date()
 
-    @classmethod
-    def today(cls) -> date:
-        return datetime.now(cls.ZONE).date()
+    @staticmethod
+    def start_of(day: date) -> datetime:
+        return datetime.combine(day, time.min, PERU_ZONE)
 
-    @classmethod
-    def start_of(cls, day: date) -> datetime:
-        return datetime.combine(day, time.min, cls.ZONE)
-
-    @classmethod
-    def read(cls, text: str) -> datetime:
+    @staticmethod
+    def read(text: str) -> datetime:
         """A moment without its own zone is taken as Peru's."""
         moment = datetime.fromisoformat(text)
-        return moment if moment.tzinfo else moment.replace(tzinfo=cls.ZONE)
+        return moment if moment.tzinfo else moment.replace(tzinfo=PERU_ZONE)

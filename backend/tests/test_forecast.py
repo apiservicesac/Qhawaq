@@ -9,7 +9,7 @@ import numpy
 import pytest
 import zarr
 
-from qhawaq.modules.forecast.forecast_grid import ForecastGrid
+from qhawaq.modules.forecast.constants import WORLD_COLUMNS, WORLD_ROWS
 from qhawaq.modules.forecast.forecast_store import ForecastStore
 from qhawaq.modules.forecast.gfs_service import GfsService
 from qhawaq.modules.forecast.gfs_source import GfsSource
@@ -25,15 +25,15 @@ class GfsArchive:
     and three millimeters of rain more per hour of forecast."""
 
     def __init__(self) -> None:
-        latitudes = numpy.repeat(numpy.arange(90, -90.25, -0.25), ForecastGrid.WORLD_COLUMNS)
+        latitudes = numpy.repeat(numpy.arange(90, -90.25, -0.25), WORLD_COLUMNS)
         self.latitude_message = self.message(latitudes + 273.15)
 
     def message(self, values: numpy.ndarray) -> bytes:
         handle = eccodes.codes_grib_new_from_samples("regular_ll_sfc_grib2")
         try:
             for name, value in (
-                ("Ni", ForecastGrid.WORLD_COLUMNS),
-                ("Nj", ForecastGrid.WORLD_ROWS),
+                ("Ni", WORLD_COLUMNS),
+                ("Nj", WORLD_ROWS),
                 ("latitudeOfFirstGridPointInDegrees", 90),
                 ("latitudeOfLastGridPointInDegrees", -90),
                 ("longitudeOfFirstGridPointInDegrees", 0),
@@ -55,7 +55,7 @@ class GfsArchive:
         if first == 0:
             return httpx2.Response(206, content=self.latitude_message)
         hour = int(request.url.path[-3:])
-        rain = numpy.full(ForecastGrid.WORLD_ROWS * ForecastGrid.WORLD_COLUMNS, 3.0 * hour)
+        rain = numpy.full(WORLD_ROWS * WORLD_COLUMNS, 3.0 * hour)
         return httpx2.Response(206, content=self.message(rain))
 
     def index(self) -> str:
@@ -68,8 +68,7 @@ class TestForecast:
     async def test_stores_a_run_once_with_rain_by_interval(self, tmp_path: Path) -> None:
         server = AgencyServer(GfsArchive().answer)
         parsing = ParsingProcess()
-        service = GfsService(server.downloader(), parsing)
-        service.HOURS = (3, 6, 9)
+        service = GfsService(server.downloader(), parsing, hours=(3, 6, 9))
         source = GfsSource(service, ForecastStore(tmp_path))
 
         await source.collect()

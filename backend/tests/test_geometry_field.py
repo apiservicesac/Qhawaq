@@ -8,8 +8,8 @@ from shapely import MultiPolygon, Point, Polygon, get_srid, set_srid
 from tortoise.exceptions import OperationalError
 
 from qhawaq.database import QhawaqDatabase
+from qhawaq.shared.constants import COORDINATE_SYSTEM
 from qhawaq.shared.coordinate_system_error import CoordinateSystemError
-from qhawaq.shared.geometry_field import GeometryField
 
 from .observed_place import ObservedPlace
 from .temporary_database import TemporaryDatabase
@@ -45,7 +45,7 @@ class TestGeometryField:
 
         assert stored.area.equals_exact(self.AREA_WITH_HOLE, tolerance=0)
         assert stored.location.equals_exact(self.LIMA, tolerance=0)
-        assert get_srid(stored.area) == GeometryField.COORDINATE_SYSTEM
+        assert get_srid(stored.area) == COORDINATE_SYSTEM
 
     async def test_an_absent_geometry_stays_absent(self) -> None:
         await ObservedPlace.create(name="Lima")

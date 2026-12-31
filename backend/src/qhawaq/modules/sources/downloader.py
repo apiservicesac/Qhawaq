@@ -5,20 +5,17 @@ from collections.abc import Mapping
 import httpx2
 import msgspec
 
+from .constants import DOWNLOAD_TIMEOUT, USER_AGENT
 from .errors import SourceDataError, SourceUnavailableError
 
 
 class Downloader:
     """The only door to the agencies' servers."""
 
-    USER_AGENT = "Qhawaq (+https://github.com/apiservicesac/Qhawaq)"
-    TIMEOUT = httpx2.Timeout(120, connect=20)
-    PARTIAL_CONTENT = 206
-
     def __init__(self, transport: httpx2.AsyncBaseTransport | None = None) -> None:
         self.client = httpx2.AsyncClient(
-            headers={"User-Agent": self.USER_AGENT},
-            timeout=self.TIMEOUT,
+            headers={"User-Agent": USER_AGENT},
+            timeout=DOWNLOAD_TIMEOUT,
             follow_redirects=True,
             transport=transport,
         )
@@ -53,7 +50,7 @@ class Downloader:
 
     async def read_range(self, url: str, byte_range: str) -> bytes:
         response = await self.request(url, headers={"Range": f"bytes={byte_range}"})
-        if response.status_code != self.PARTIAL_CONTENT:
+        if response.status_code != httpx2.codes.PARTIAL_CONTENT:
             raise SourceDataError(f"{url}: the server ignored the requested range")
         return response.content
 

@@ -14,8 +14,8 @@ from .source_report import SourceReport
 class SourcesController:
     def __init__(self, runs: CollectionRunRepository) -> None:
         self.runs = runs
-        self.router = APIRouter(prefix="/fuentes", tags=["fuentes"])
-        self.router.add_api_route("", self.sources, methods=["GET"], summary="Estado de cada fuente de datos")
+        self.router = APIRouter(prefix="/sources", tags=["sources"])
+        self.router.add_api_route("", self.sources, methods=["GET"], summary="State of every data source")
 
     async def sources(self, request: Request) -> list[SourceResponse]:
         now = datetime.now(UTC)

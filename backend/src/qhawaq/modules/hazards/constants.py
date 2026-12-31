@@ -1,0 +1,48 @@
+from __future__ import annotations
+
+from datetime import timedelta
+
+from shapely import box
+
+from .hazard_kind import HazardKind
+from .hazard_layer import HazardLayer
+
+FULL_DOWNLOAD_EVERY = timedelta(days=1)
+ALLOWED_EXTENT = box(-86, -22, -64, 4)
+WILDFIRE_INTENSITIES = {"BAJO": 1, "MODERADO": 2, "ALTO": 3, "MUY ALTO": 4, "EXTREMO": 5}
+
+# SENAMHI's layers, with the names it gives to its columns.
+RIVER_FLOOD_LAYERS = tuple(
+    HazardLayer(
+        kind=HazardKind.RIVER_FLOOD,
+        layer=f"dhi-seh-sonics:SONICS-PRONOSTICO-{day:02d}",
+        level="nivel",
+        published="fecha",
+        forecast_day=day,
+    )
+    for day in range(1, 8)
+)
+GULLY_LAYER = HazardLayer(
+    kind=HazardKind.GULLY,
+    layer="g_prono_pp_24h:view_aviso24h",
+    level="nivel",
+    published="fecha",
+    description="descripcio",
+    advice="recomendac",
+)
+WILDFIRE_LAYER = HazardLayer(
+    kind=HazardKind.WILDFIRE,
+    layer="g_09_03:09_03_999_03_001_513_0000_00_00",
+    level="intensidad",
+    published="fecha",
+    description="rango",
+)
+WEATHER_WARNING_LAYER = HazardLayer(
+    kind=HazardKind.WEATHER,
+    layer="g_aviso:view_aviso",
+    level="nivel",
+    published="fecha_emi",
+    description="cod_fen",
+    starts="fech_ini",
+    ends="fech_fin",
+)

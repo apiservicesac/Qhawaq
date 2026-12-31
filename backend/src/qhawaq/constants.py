@@ -1,0 +1,4 @@
+from __future__ import annotations
+
+CONFIG_PATH_VARIABLE = "QHAWAQ_CONFIG"
+CONFIG_OVERRIDE_PREFIX = "QHAWAQ"

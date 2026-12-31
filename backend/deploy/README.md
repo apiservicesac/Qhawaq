@@ -11,9 +11,9 @@ Cloudflare builds and serves `frontend/`.
 
 ## Start
 
-The server needs Docker with Compose, 4 GB of memory and the Traefik of
-[dooservice/deploy](https://github.com/dooservice/deploy/tree/main/traefik) running. In Cloudflare,
-the domain points to the server through the proxy (orange cloud) and SSL/TLS is in **Full** mode.
+The server needs Docker with Compose, 4 GB of memory and ports 80 and 443 free and open. In
+Cloudflare, the domain points to the server through the proxy (orange cloud) and SSL/TLS is in
+**Full** mode.
 
 ```sh
 cd backend/deploy
@@ -41,7 +41,7 @@ docker compose up -d --build
 ## Without the proxy of Cloudflare
 
 Only the networks of Cloudflare may enter: anybody else gets a 403. If the domain points
-straight to the server, remove `qhawaq-cloudflare` from the `middlewares` of `compose.yml` and set
+straight to the server, remove `cloudflare` from the `middlewares` of `traefik/dynamic.yml` and set
 `client_address_header = "x-real-ip"` in `config.toml`, which Traefik writes itself.
 
 ## When something fails
@@ -49,6 +49,6 @@ straight to the server, remove `qhawaq-cloudflare` from the `middlewares` of `co
 | What you see | What it means |
 |---|---|
 | 521 | Nothing listens on port 443: Traefik is not running or a firewall closes the port |
-| 526 | There is no valid certificate yet. With SSL/TLS in Full mode it does not stop the site; `docker logs dooservice-proxy` tells why |
+| 526 | There is no valid certificate yet. With SSL/TLS in Full mode it does not stop the site; `docker compose logs traefik` tells why |
 | Endless redirects | SSL/TLS is in Flexible mode: change it to Full |
 | 403 | The request did not come through Cloudflare |

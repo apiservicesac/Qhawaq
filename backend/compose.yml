@@ -40,7 +40,7 @@ services:
     environment:
       DATABASE_URL: postgres://qhawaq_reader:qhawaq_reader@database:5432/qhawaq
     volumes:
-      - ./deploy/martin.yaml:/etc/martin.yaml:ro
+      - ./martin.yaml:/etc/martin.yaml:ro
       - data:/var/lib/qhawaq:ro
     healthcheck:
       test: ["CMD", "martin", "health"]

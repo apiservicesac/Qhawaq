@@ -1,9 +1,20 @@
-# Production behind the Traefik of https://github.com/dooservice/deploy, which gives the certificate
-# and sends /tiles to Martin, /geoserver to GeoServer and the rest to the API. Nothing else is
-# open to the internet. The domain and the passwords are in .env.
+# Production. Only Traefik is open to the internet: it gives the certificate and sends each address
+# to its service, as traefik/dynamic.yml says. The domain and the passwords are in .env.
 name: qhawaq
 
 services:
+  traefik:
+    restart: unless-stopped
+    image: traefik:v3.8
+    environment:
+      API_DOMAIN: ${API_DOMAIN:?set API_DOMAIN in .env}
+    volumes:
+      - ./traefik:/etc/traefik:ro
+      - certificates:/certificates
+    ports:
+      - "80:80"
+      - "443:443"
+
   database:
     restart: unless-stopped
     image: postgis/postgis:18-3.7
@@ -13,7 +24,6 @@ services:
       POSTGRES_DB: qhawaq
     volumes:
       - database:/var/lib/postgresql
-    networks: [internal]
     healthcheck:
       # Over TCP: while the image prepares the database it only listens on the socket.
       test: ["CMD", "pg_isready", "--host=127.0.0.1", "--username=qhawaq"]
@@ -34,21 +44,6 @@ services:
       QHAWAQ__DATABASE__URL: postgres://qhawaq:${POSTGRES_PASSWORD}@database:5432/qhawaq
       QHAWAQ__SESSION__SECRET: ${SESSION_SECRET:?set SESSION_SECRET in .env}
       QHAWAQ__LAYERS__READER_PASSWORD: ${READER_PASSWORD:?set READER_PASSWORD in .env}
-    networks: [internal, proxy]
-    labels:
-      traefik.enable: "true"
-      traefik.docker.network: dooservice-proxy-network
-      traefik.http.routers.qhawaq-api.rule: Host(`${API_DOMAIN}`)
-      traefik.http.routers.qhawaq-api.entrypoints: websecure
-      traefik.http.routers.qhawaq-api.tls.certresolver: letsencrypt
-      traefik.http.routers.qhawaq-api.middlewares: qhawaq-cloudflare,qhawaq-compress
-      traefik.http.middlewares.qhawaq-compress.compress.excludedcontenttypes: text/event-stream
-      # Only Cloudflare may enter, so the address it gives of each visitor can be trusted.
-      # Its networks: https://www.cloudflare.com/ips
-      traefik.http.middlewares.qhawaq-cloudflare.ipallowlist.sourcerange: >-
-        173.245.48.0/20,103.21.244.0/22,103.22.200.0/22,103.31.4.0/22,141.101.64.0/18,108.162.192.0/18,190.93.240.0/20,188.114.96.0/20,197.234.240.0/22,198.41.128.0/17,162.158.0.0/15,104.16.0.0/13,104.24.0.0/14,172.64.0.0/13,131.0.72.0/22,
-        2400:cb00::/32,2606:4700::/32,2803:f800::/32,2405:b500::/32,2405:8100::/32,2a06:98c0::/29,2c0f:f248::/32
-      traefik.http.services.qhawaq-api.loadbalancer.server.port: "3000"
 
   tiles:
     restart: unless-stopped
@@ -60,21 +55,12 @@ services:
     environment:
       DATABASE_URL: postgres://qhawaq_reader:${READER_PASSWORD}@database:5432/qhawaq
     volumes:
-      - ./martin.yaml:/etc/martin.yaml:ro
+      - ../martin.yaml:/etc/martin.yaml:ro
       - data:/var/lib/qhawaq:ro
-    networks: [internal, proxy]
     healthcheck:
       test: ["CMD", "martin", "health"]
       interval: 5s
       retries: 12
-    labels:
-      traefik.enable: "true"
-      traefik.docker.network: dooservice-proxy-network
-      traefik.http.routers.qhawaq-tiles.rule: Host(`${API_DOMAIN}`) && PathPrefix(`/tiles`)
-      traefik.http.routers.qhawaq-tiles.entrypoints: websecure
-      traefik.http.routers.qhawaq-tiles.tls.certresolver: letsencrypt
-      traefik.http.routers.qhawaq-tiles.middlewares: qhawaq-cloudflare
-      traefik.http.services.qhawaq-tiles.loadbalancer.server.port: "3000"
 
   geoserver:
     restart: unless-stopped
@@ -89,16 +75,6 @@ services:
       PROXY_BASE_URL: https://${API_DOMAIN}/geoserver
       # A day without warnings is an empty map, not an error.
       EXTRA_JAVA_OPTS: -Xms256m -Xmx1g -Dorg.geoserver.wms.exceptionOnInvalidDimension=false
-    networks: [internal, proxy]
-    labels:
-      traefik.enable: "true"
-      traefik.docker.network: dooservice-proxy-network
-      # Only the layers, never the administration.
-      traefik.http.routers.qhawaq-geoserver.rule: Host(`${API_DOMAIN}`) && PathRegexp(`^/geoserver/qhawaq/(wms|wfs|ows)$$`)
-      traefik.http.routers.qhawaq-geoserver.entrypoints: websecure
-      traefik.http.routers.qhawaq-geoserver.tls.certresolver: letsencrypt
-      traefik.http.routers.qhawaq-geoserver.middlewares: qhawaq-cloudflare,qhawaq-compress
-      traefik.http.services.qhawaq-geoserver.loadbalancer.server.port: "8080"
 
   # GeoServer keeps nothing: this creates its layers again and stops.
   layers:
@@ -117,14 +93,8 @@ services:
       QHAWAQ__SESSION__SECRET: ${SESSION_SECRET}
       QHAWAQ__GEOSERVER__PASSWORD: ${GEOSERVER_PASSWORD}
       QHAWAQ__GEOSERVER__DATABASE_URL: postgres://qhawaq_reader:${READER_PASSWORD}@database:5432/qhawaq
-    networks: [internal]
 
 volumes:
+  certificates:
   database:
   data:
-
-networks:
-  internal:
-  proxy:
-    external: true
-    name: dooservice-proxy-network

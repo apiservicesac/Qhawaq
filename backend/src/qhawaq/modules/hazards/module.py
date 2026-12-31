@@ -10,6 +10,8 @@ from fastapi import FastAPI
 
 from qhawaq.modules.archive.table_archive import TableArchive
 from qhawaq.modules.places.cell_repository import CellRepository
+from qhawaq.modules.places.repository import PlaceRepository
+from qhawaq.modules.places.zone_reader import ZoneReader
 from qhawaq.modules.sources.config import SourcesConfig
 from qhawaq.modules.sources.downloader import Downloader
 from qhawaq.modules.sources.parsing_process import ParsingProcess
@@ -21,14 +23,19 @@ from .bulletin_collector import BulletinCollector
 from .bulletin_upkeep import BulletinUpkeep
 from .cell_level_archive import CellLevelArchive
 from .constants import SECONDS_BETWEEN_UPKEEPS
+from .hazard_search import HazardSearch
 from .hazard_source import GullySource, RiverFloodSource, WeatherWarningSource, WildfireSource
 from .repository import HazardRepository
+from .router import HazardsController
 
 
 class HazardsModule(Module):
     name = "hazards"
     orm_model_modules = ("qhawaq.modules.hazards.models",)
     requires = (SourceCatalog, Downloader, ParsingProcess, TableArchive)
+
+    def __init__(self) -> None:
+        self.routers = (HazardsController(HazardSearch(), ZoneReader(PlaceRepository())).router,)
 
     async def on_startup(self, app: FastAPI) -> None:
         ports = Ports.of(app)

@@ -47,3 +47,5 @@ WEATHER_WARNING_LAYER = HazardLayer(
     starts="fech_ini",
     ends="fech_fin",
 )
+
+WIDEST_ZONE_DEGREES = 10

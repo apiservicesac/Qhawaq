@@ -5,6 +5,7 @@ from datetime import date
 
 import pyarrow
 
+from qhawaq.modules.archive.editions import Editions
 from qhawaq.modules.archive.table_archive import TableArchive
 
 from .hazard_bulletin import HazardBulletin
@@ -28,11 +29,8 @@ class CellLevelArchive:
         await self.archive.save(self.file_of(bulletin), table)
 
     async def levels(self, kind: HazardKind, day: date) -> Mapping[str, int] | None:
-        """From the bulletin nearest to the day and, of its editions, the last one."""
-        editions = self.archive.names(f"hazard_cells/kind={kind}/day={day}/*.parquet")
-        if not editions:
+        chosen = Editions.nearest(self.archive.names(f"hazard_cells/kind={kind}/day={day}/*.parquet"))
+        if chosen is None:
             return None
-        nearest = editions[0].rsplit("_", 1)[0]
-        chosen = max(edition for edition in editions if edition.startswith(f"{nearest}_"))
         table = await self.archive.read(chosen)
         return dict(zip(table["cell"].to_pylist(), table["level"].to_pylist(), strict=True))

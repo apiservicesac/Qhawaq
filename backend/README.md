@@ -13,7 +13,8 @@ The API and the data collection, built as modules of
 | `make check-backup` | Restore the last copy into a temporary database and count its rows |
 | `make check` | Lint, format, types and tests |
 
-The API answers on `http://127.0.0.1:3100`, with its documentation at `/docs`.
+The API answers on `http://127.0.0.1:3100`, with its reference at `/docs`.
+The [API guide](../docs/api.md) has examples in curl, Python and JavaScript.
 
 ## Sources
 
@@ -50,6 +51,7 @@ The database holds what is in force. Everything collected stays in the folder se
 | `forecasts` | run | The GFS over Peru, in Zarr |
 | `forecast_cells/model=/issued_on=` | run | Daily forecast of each cell |
 | `earthquakes/day=`, `airport_observations/day=` | day | Rows of that day, in GeoParquet |
+| `terrain` | tile | Altitudes of Peru, downloaded once |
 | `backups` | day | Copies of the database, kept a week |
 
 Days are Peru's. Cells are H3 at resolution 5, about 250 square kilometers. Temperatures are
@@ -65,6 +67,12 @@ SELECT * FROM 'cells/*/*.parquet' WHERE day = '2026-12-31' AND cell = '858e62c3f
 
 The archive and the backups share the disk of the server: copy that folder to another
 machine if you cannot afford to lose them.
+
+## Access
+
+`[access]` sets how many queries and downloads an address may make in a minute, 60 and 10.
+Behind a proxy, `[network] client_address_header` names the header that carries the address;
+set it only when the proxy is the only way in, because anyone else could write it.
 
 ## Configuration
 

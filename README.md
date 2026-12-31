@@ -9,8 +9,9 @@ value carries its source, its date and a link to the original.
 
 ## Status
 
-Under construction. The backend collects its sources on its own, reports how each one
-is doing at `/v1/sources` and keeps their history in Parquet. The public API comes next.
+Under construction. The backend collects its sources on its own, keeps their history in
+Parquet and serves everything through its [API](docs/api.md). It is not on the internet yet;
+vector tiles and the web map come next.
 
 ## Run it
 
@@ -26,6 +27,7 @@ curl http://127.0.0.1:3100/health/ready
 
 | Folder | Contents |
 |---|---|
+| `docs` | [Guide to the API](docs/api.md), with examples |
 | `backend` | API and data collection, in Python on [dooservice-kernel](https://github.com/dooservice/kernel) |
 
 ## Contributing

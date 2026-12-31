@@ -14,6 +14,7 @@ from .observations.module import ObservationsModule
 from .places.module import PlacesModule
 from .sources.module import SourcesModule
 from .summaries.module import SummariesModule
+from .tiles.module import TilesModule
 
 
 class ModuleCatalog:
@@ -32,6 +33,7 @@ class ModuleCatalog:
             ObservationsModule(),
             SummariesModule(),
             LayersModule(),
+            TilesModule(),
             LookupModule(),
             DownloadsModule(),
         ]

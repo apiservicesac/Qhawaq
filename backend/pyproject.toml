@@ -12,6 +12,7 @@ dependencies = [
     "h3>=4.5",
     "httpx2>=2.18",
     "numpy>=2.6",
+    "pmtiles>=3.8.2",
     "pyarrow>=27",
     "rasterio>=1.5",
     "shapely>=2.2",

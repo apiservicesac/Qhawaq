@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import asyncio
-from datetime import datetime
+from datetime import UTC, datetime
 from functools import partial
 from pathlib import Path
 
@@ -32,6 +32,10 @@ class ForecastStore:
 
     async def read(self, issued_at: datetime) -> ForecastRun:
         return await asyncio.to_thread(self.load, issued_at)
+
+    def latest(self) -> datetime | None:
+        names = self.storage.names("forecasts/gfs_*.zarr")
+        return datetime.strptime(names[-1], "forecasts/gfs_%Y%m%dT%HZ.zarr").replace(tzinfo=UTC) if names else None
 
     def write(self, run: ForecastRun, location: Path) -> None:
         group = zarr.open_group(location, mode="w")

@@ -15,18 +15,22 @@ from .cell_forecast_archive import CellForecastArchive
 from .forecast_store import ForecastStore
 from .gfs_service import GfsService
 from .gfs_source import GfsSource
+from .latest_forecast import LatestForecast
 
 
 class ForecastModule(Module):
     name = "forecast"
+    provides = (LatestForecast,)
     requires = (SourceCatalog, Downloader, ParsingProcess, ArchiveStorage, TableArchive)
 
     async def on_startup(self, app: FastAPI) -> None:
         ports = Ports.of(app)
+        store = ForecastStore(ports.get(ArchiveStorage))
+        ports.provide(LatestForecast, LatestForecast(store))
         ports.get(SourceCatalog).register(
             GfsSource(
                 GfsService(ports.get(Downloader), ports.get(ParsingProcess)),
-                ForecastStore(ports.get(ArchiveStorage)),
+                store,
                 CellForecastArchive(ports.get(TableArchive)),
                 CellRepository(),
             )

@@ -23,6 +23,9 @@ class HazardRepository:
             .first()
         )
 
+    async def days(self, kind: HazardKind) -> set[date]:
+        return set(await HazardBulletinModel.filter(kind=kind).values_list("valid_on", flat=True))
+
     async def count_zones(self, bulletin: HazardBulletinModel) -> int:
         return await HazardZoneModel.filter(bulletin_id=bulletin.id).count()
 
@@ -70,26 +73,37 @@ class HazardRepository:
                 holding[bulletin.kind, bulletin.valid_on] = bulletin.id
         return {*latest.values(), *holding.values()}
 
+    async def outline(self, identifier: UUID) -> HazardBulletin:
+        """The bulletin without its zones."""
+        return self.bulletin(await HazardBulletinModel.get(id=identifier), [])
+
+    async def count_areas(self, identifier: UUID) -> int:
+        return await HazardAreaModel.filter(zone__bulletin_id=identifier).count()
+
     async def read(self, identifier: UUID) -> HazardBulletin:
-        bulletin = await HazardBulletinModel.get(id=identifier).prefetch_related("zones__areas")
+        stored = await HazardBulletinModel.get(id=identifier).prefetch_related("zones__areas")
+        zones = [
+            HazardZone(
+                label=zone.label,
+                level=zone.level,
+                description=zone.description,
+                advice=zone.advice,
+                starts_at=zone.starts_at,
+                ends_at=zone.ends_at,
+                areas=[area.area for area in zone.areas],
+            )
+            for zone in stored.zones
+        ]
+        return self.bulletin(stored, zones)
+
+    def bulletin(self, stored: HazardBulletinModel, zones: list[HazardZone]) -> HazardBulletin:
         return HazardBulletin(
-            kind=bulletin.kind,
-            forecast_day=bulletin.forecast_day,
-            valid_on=bulletin.valid_on,
-            signature=bulletin.signature,
-            collected_at=bulletin.collected_at,
-            zones=[
-                HazardZone(
-                    label=zone.label,
-                    level=zone.level,
-                    description=zone.description,
-                    advice=zone.advice,
-                    starts_at=zone.starts_at,
-                    ends_at=zone.ends_at,
-                    areas=[area.area for area in zone.areas],
-                )
-                for zone in bulletin.zones
-            ],
+            kind=stored.kind,
+            forecast_day=stored.forecast_day,
+            valid_on=stored.valid_on,
+            signature=stored.signature,
+            collected_at=stored.collected_at,
+            zones=zones,
         )
 
     async def delete(self, identifier: UUID) -> None:

@@ -17,9 +17,8 @@ class BulletinArchive:
     def file_of(self, bulletin: HazardBulletin) -> str:
         return f"hazards/kind={bulletin.kind}/day={bulletin.valid_on}/{bulletin.edition()}.parquet"
 
-    def holds(self, bulletin: HazardBulletin) -> bool:
+    def holds(self, bulletin: HazardBulletin, areas: int) -> bool:
         name = self.file_of(bulletin)
-        areas = sum(len(zone.areas) for zone in bulletin.zones)
         return self.archive.holds(name) and self.archive.count(name) == areas
 
     async def save(self, bulletin: HazardBulletin) -> None:

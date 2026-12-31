@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from uuid import UUID
 
 from qhawaq.modules.places.cell_repository import CellRepository
 from qhawaq.modules.sources.parsing_process import ParsingProcess
@@ -36,17 +37,18 @@ class BulletinUpkeep:
             return
         needed = await self.hazards.needed()
         for identifier in await self.hazards.identifiers():
-            bulletin = await self.hazards.read(identifier)
-            if not self.is_archived(bulletin):
-                await self.complete(bulletin, cells)
+            if not await self.is_archived(identifier):
+                await self.complete(await self.hazards.read(identifier), cells)
             elif identifier not in needed:
                 await self.hazards.delete(identifier)
 
-    def is_archived(self, bulletin: HazardBulletin) -> bool:
-        return self.bulletins.holds(bulletin) and self.levels.holds(bulletin)
+    async def is_archived(self, identifier: UUID) -> bool:
+        """Without reading the zones, which add up to gigabytes in a year."""
+        outline = await self.hazards.outline(identifier)
+        return self.levels.holds(outline) and self.bulletins.holds(outline, await self.hazards.count_areas(identifier))
 
     async def complete(self, bulletin: HazardBulletin, cells: Sequence[str]) -> None:
-        if not self.bulletins.holds(bulletin):
+        if not self.bulletins.holds(bulletin, sum(len(zone.areas) for zone in bulletin.zones)):
             await self.bulletins.save(bulletin)
         if not self.levels.holds(bulletin):
             levels = await self.parsing.run(CellLevelReader.read, bulletin, cells)

@@ -26,4 +26,4 @@ class KnownQuestion(msgspec.Struct, frozen=True):
     def part_of(parts: list[Any], step: str) -> Any:
         if step.isdigit():
             return parts[int(step)]
-        return next(part for part in parts if step in (part.get("kind"), part.get("name")))
+        return next(part for part in parts if step in (part.get("kind"), part.get("name"), part.get("day")))

@@ -177,14 +177,14 @@ class KnownQuestions:
                 "How much will it rain tomorrow in Castilla?",
                 tool,
                 castilla,
-                {"forecast.days.1.day": self.tomorrow, "forecast.days.1.precipitation_millimeters": 12.0},
+                {f"forecast.days.{self.tomorrow}.precipitation_millimeters": 12.0},
             ),
             KnownQuestion(
                 "How strong will the wind be tomorrow at -12.05, -77.03?",
                 tool,
                 lima,
                 {
-                    "forecast.days.1.maximum_wind_kilometers_per_hour": 36.0,
+                    f"forecast.days.{self.tomorrow}.maximum_wind_kilometers_per_hour": 36.0,
                     "forecast.source.agency": "NOAA",
                 },
             ),

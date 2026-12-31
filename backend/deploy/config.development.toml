@@ -6,8 +6,8 @@ public_url = "http://127.0.0.1:3100"
 [database]
 url = "postgres://qhawaq:qhawaq@database:5432/qhawaq"
 
-[forecast]
-directory = "/var/lib/qhawaq/forecasts"
+[archive]
+directory = "/var/lib/qhawaq"
 
 [session]
 secret = "local-development-only-never-use-this-value-in-a-deployment"

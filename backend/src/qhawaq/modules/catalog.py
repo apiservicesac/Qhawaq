@@ -2,12 +2,14 @@ from __future__ import annotations
 
 from dooservice_kernel.registry import Module
 
+from .archive.module import ArchiveModule
 from .earthquakes.module import EarthquakesModule
 from .forecast.module import ForecastModule
 from .hazards.module import HazardsModule
 from .observations.module import ObservationsModule
 from .places.module import PlacesModule
 from .sources.module import SourcesModule
+from .summaries.module import SummariesModule
 
 
 class ModuleCatalog:
@@ -18,8 +20,10 @@ class ModuleCatalog:
         return [
             SourcesModule(),
             PlacesModule(),
+            ArchiveModule(),
             HazardsModule(),
             EarthquakesModule(),
             ForecastModule(),
             ObservationsModule(),
+            SummariesModule(),
         ]

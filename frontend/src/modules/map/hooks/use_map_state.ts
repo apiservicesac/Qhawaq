@@ -1,0 +1,33 @@
+import { useQueryParams } from '@/hooks/use_query_params'
+import { today } from '@/lib/days'
+import { readMapParams, writeOverlays } from '../lib/map_params'
+import type { BaseLayer, MapPoint, Overlay, Panel, TimelineStep } from '../types/map.types'
+
+export function useMapState() {
+  const [params, update] = useQueryParams()
+  const now = today()
+  const state = readMapParams(params, now)
+  return {
+    ...state,
+    isPast:    state.start < now,
+    showLayer: (layer: BaseLayer) => update({ layer, hour: null }),
+    showOverlay: (overlay: Overlay, shown: boolean) => update({
+      overlays: writeOverlays(shown ? [...state.overlays, overlay] : state.overlays.filter(other => other !== overlay)),
+      ...(!shown && state.panel === overlay ? { panel: null } : {}),
+    }),
+    startOn: (day: string) => update({
+      start: day === now ? null : day, day: null, hour: null,
+      ...(day < now && state.layer === 'rain_week' ? { layer: 'precipitation' } : {}),
+    }),
+    goTo: ({ day, hour }: TimelineStep) => update({ day: day === state.start ? null : day, hour }),
+    choosePoint: (point: MapPoint) => update({
+      latitude: point.latitude.toFixed(4), longitude: point.longitude.toFixed(4), panel: null,
+    }),
+    leavePoint: () => update({ latitude: null, longitude: null }),
+    openPanel: (panel: Panel) => update({
+      panel, latitude: null, longitude: null,
+      ...(panel === 'earthquakes' && !state.overlays.includes(panel) ? { overlays: writeOverlays([...state.overlays, panel]) } : {}),
+    }),
+    closePanel: () => update({ panel: null }),
+  }
+}

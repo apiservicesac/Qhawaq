@@ -1,0 +1,53 @@
+{
+  "title": "Qhawaq, climate and hazards of Peru",
+  "map": "Map",
+  "layers": "Layers",
+  "layers_panel": "What to see on the map",
+  "close_layers": "Close the layers",
+  "hazards_today": "Today's hazards",
+  "hazards_of": "Hazards of {{day}}",
+  "forecast": "Forecast",
+  "weather_of_day": "Weather of that day",
+  "add_to_map": "Add to the map",
+  "open_filters": "See the list and the filters",
+  "names": {
+    "gully": "Flash floods",
+    "river_flood": "River floods",
+    "wildfire": "Wildfires",
+    "weather": "Warnings",
+    "temperature": "Temperature",
+    "precipitation": "Rain",
+    "wind": "Wind",
+    "rain_week": "Rain in 7 days"
+  },
+  "short_names": {
+    "gully": "Flash fl.",
+    "river_flood": "Rivers",
+    "wildfire": "Wildfires",
+    "weather": "Warnings",
+    "temperature": "Temp.",
+    "precipitation": "Rain",
+    "wind": "Wind",
+    "rain_week": "7 days"
+  },
+  "overlays": {
+    "earthquakes": "Earthquakes",
+    "clouds": "Clouds",
+    "natural_events": "NASA events"
+  },
+  "zoom_in": "Zoom in",
+  "zoom_out": "Zoom out",
+  "my_location": "My location",
+  "location_refused": "Your location could not be read",
+  "location_refused_hint": "Allow access to the location in your browser.",
+  "day": "Day",
+  "today": "Today, {{day}}",
+  "at_hour": "{{day}}, {{hour}}",
+  "from_to": "{{start}} to {{end}}",
+  "no_data": "No data",
+  "choose_day": "Choose the first day",
+  "days_shown": "You will see {{count}} days from the one you choose.",
+  "back_to_today": "Back to today, {{day}}",
+  "not_official": "Not an official warning",
+  "adjusted_by_altitude": "Adjusted by altitude"
+}

@@ -1,0 +1,53 @@
+{
+  "title": "Qhawaq, clima y peligros del Perú",
+  "map": "Mapa",
+  "layers": "Capas",
+  "layers_panel": "Qué ver en el mapa",
+  "close_layers": "Cerrar las capas",
+  "hazards_today": "Peligros de hoy",
+  "hazards_of": "Peligros del {{day}}",
+  "forecast": "Pronóstico",
+  "weather_of_day": "Clima de ese día",
+  "add_to_map": "Sumar al mapa",
+  "open_filters": "Ver la lista y los filtros",
+  "names": {
+    "gully": "Quebradas",
+    "river_flood": "Crecidas de ríos",
+    "wildfire": "Incendios",
+    "weather": "Avisos",
+    "temperature": "Temperatura",
+    "precipitation": "Lluvia",
+    "wind": "Viento",
+    "rain_week": "Lluvia en 7 días"
+  },
+  "short_names": {
+    "gully": "Quebradas",
+    "river_flood": "Crecidas",
+    "wildfire": "Incendios",
+    "weather": "Avisos",
+    "temperature": "Temp.",
+    "precipitation": "Lluvia",
+    "wind": "Viento",
+    "rain_week": "7 días"
+  },
+  "overlays": {
+    "earthquakes": "Sismos",
+    "clouds": "Nubes",
+    "natural_events": "Eventos de la NASA"
+  },
+  "zoom_in": "Acercar",
+  "zoom_out": "Alejar",
+  "my_location": "Mi ubicación",
+  "location_refused": "No se pudo leer su ubicación",
+  "location_refused_hint": "Permita el acceso a la ubicación en su navegador.",
+  "day": "Día",
+  "today": "Hoy, {{day}}",
+  "at_hour": "{{day}}, {{hour}}",
+  "from_to": "{{start}} al {{end}}",
+  "no_data": "Sin dato",
+  "choose_day": "Elegir el primer día",
+  "days_shown": "Se verán {{count}} días desde el que elija.",
+  "back_to_today": "Volver a hoy, {{day}}",
+  "not_official": "No es un aviso oficial",
+  "adjusted_by_altitude": "Ajustada por altitud"
+}

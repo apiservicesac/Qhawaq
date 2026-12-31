@@ -16,6 +16,7 @@ from qhawaq.modules.places.cell_repository import CellRepository
 from qhawaq.modules.sources.config import SourcesConfig
 
 from .constants import SECONDS_BETWEEN_SUMMARIES
+from .country_controller import CountryController
 from .daily_summary import DailySummary
 from .router import HistoryController
 
@@ -25,7 +26,7 @@ class SummariesModule(Module):
     requires = (TableArchive,)
 
     def __init__(self) -> None:
-        self.routers = (HistoryController().router,)
+        self.routers = (HistoryController().router, CountryController().router)
 
     def listeners(self, app: FastAPI) -> Sequence[Listener]:
         config: Config = app.state.config

@@ -13,7 +13,7 @@ from qhawaq.modules.hazards.hazard_kind import HazardKind
 from qhawaq.modules.places.cell_repository import CellRepository
 from qhawaq.shared.peru_time import PeruTime
 
-from .constants import DAYS_AHEAD, DAYS_BEFORE
+from .constants import DAYS_AHEAD, DAYS_BEFORE, WEATHER_COLUMNS
 from .earthquake_summary import EarthquakeSummary
 
 
@@ -57,12 +57,7 @@ class DailySummary:
         rows = {row["cell"]: row for row in table.to_pylist()} if table else {}
         return {
             name: pyarrow.array([rows.get(cell, {}).get(name) for cell in cells], pyarrow.float32())
-            for name in (
-                "minimum_temperature_celsius",
-                "maximum_temperature_celsius",
-                "precipitation_millimeters",
-                "maximum_wind_meters_per_second",
-            )
+            for name in WEATHER_COLUMNS
         }
 
     async def earthquake_columns(self, day: date, cells: list[str]) -> dict[str, pyarrow.Array]:

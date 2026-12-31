@@ -53,6 +53,30 @@ class TestPublicApi:
         assert [place["code"] for place in places.json()] == ["1505"]
         assert boundary.json()["features"][0]["geometry"]["type"] == "MultiPolygon"
 
+    async def test_the_map_gets_the_days_and_the_whole_country(self, tmp_path: Path) -> None:
+        today = PeruTime.today()
+        async with PublicApi(tmp_path, today) as api:
+            days = await api.get("/days")
+            weather = await api.get(f"/days/{today}")
+            empty = await api.get(f"/days/{today - timedelta(days=9)}")
+            before = await api.get("/forecast/wind")
+            await api.save_forecast()
+            wind = await api.get("/forecast/wind")
+            temperature = await api.get("/forecast/temperature")
+
+        shown = {layer["layer"]: layer["days"] for layer in days.json()}
+        assert shown == {"river_flood": [str(today)], "weather_summary": [str(today)]}
+        assert len(weather.json()["cells"]) == 2
+        assert weather.json()["precipitation_millimeters"] == [None, None]
+        assert empty.json()["cells"] == []
+        assert (before.status_code, before.json()["code"]) == (404, "no_forecast")
+        found = temperature.json()
+        assert found["source"]["agency"] == "NOAA"
+        assert len(found["times"]) == len(found["values"]["celsius"]) == 2
+        assert len(found["altitudes_meters"]) == found["rows"] * found["columns"] == len(found["values"]["celsius"][0])
+        assert found["values"]["celsius"][0][0] == 20.1
+        assert set(wind.json()["values"]) == {"east_meters_per_second", "north_meters_per_second"}
+
     async def test_the_same_zone_downloads_in_every_format(self, tmp_path: Path) -> None:
         async with PublicApi(tmp_path, PeruTime.today()) as api:
             as_csv = await api.get("/downloads/cells", place="15")

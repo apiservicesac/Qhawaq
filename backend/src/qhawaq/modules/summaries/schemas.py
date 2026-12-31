@@ -23,6 +23,25 @@ class CellDayResponse(Response):
     strongest_earthquake_kilometers: float | None = None
 
 
+class CountryDayResponse(Response):
+    """A day of the whole country, one column for each value, in the order of `cells`. An empty
+    value means there is no data."""
+
+    day: date
+    cells: list[str]
+    minimum_temperature_celsius: list[float | None]
+    maximum_temperature_celsius: list[float | None]
+    precipitation_millimeters: list[float | None]
+    maximum_wind_meters_per_second: list[float | None]
+
+
+class LayerDaysResponse(Response):
+    """The days there is something to show of a layer."""
+
+    layer: str
+    days: list[date]
+
+
 class HistoryResponse(Response):
     cell: str
     days: list[CellDayResponse]

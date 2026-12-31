@@ -28,8 +28,11 @@ class CellHistory:
         return found
 
     def first_day(self) -> date | None:
+        return next(iter(self.days()), None)
+
+    def days(self) -> list[date]:
         names = self.storage.names("cells/day=*/cells.parquet")
-        return date.fromisoformat(names[0].split("=")[1].split("/")[0]) if names else None
+        return [date.fromisoformat(name.split("=")[1].split("/")[0]) for name in names]
 
     @staticmethod
     def file_of(day: date) -> str:

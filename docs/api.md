@@ -15,6 +15,8 @@ parameter and field is at `/docs` and `/openapi.json`.
 | `GET /v1/earthquakes` | Earthquakes of the last year, by dates, zone and magnitude |
 | `GET /v1/airports`, `GET /v1/stations` | Last measurement of each airport, and SENAMHI's stations |
 | `GET /v1/history` | Daily summary around a point, past days and forecast |
+| `GET /v1/days` | The days each layer can be shown of; `/{day}` gives the weather of that day in every cell |
+| `GET /v1/forecast/{field}` | `temperature`, `precipitation` or `wind` of the last forecast over the whole country |
 | `GET /v1/downloads` | The datasets; `/{dataset}` gives one in a file |
 | `GET /v1/layers` | The map layers, with their tiles and the colors of each agency |
 | `GET /v1/sources` | Each source, when it was last read and whether it is late |
@@ -133,7 +135,7 @@ map.on("load", async () => {
 ```
 
 Hazards take `day` too, as in `hazards/5/9/16?kind=river_flood&day=2027-01-02`; without it they
-are today's. `relief` is a `raster-dem` source with `encoding: "terrarium"` and tiles of 256 pixels.
+are today's, and they go back up to a year. `relief` is a `raster-dem` source with `encoding: "terrarium"` and tiles of 256 pixels.
 
 ## QGIS and other desktop programs
 

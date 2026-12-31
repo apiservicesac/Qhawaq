@@ -13,3 +13,11 @@ HAZARD_SOURCES = {
 }
 EARTHQUAKE_SOURCES = {"IGP": "igp_earthquakes", "USGS": "usgs_earthquakes"}
 FORECAST_SOURCE = "noaa_gfs"
+NATURAL_EVENT_SOURCE = "nasa_eonet"
+
+TIMELINE_DAYS = 7
+LONGEST_TIMELINE_DAYS = 31
+FELT_KILOMETERS = 300
+NATURAL_EVENT_KILOMETERS = 50
+# From here up, the rain of one day is told as an event.
+HEAVY_RAIN_MILLIMETERS = 20

@@ -65,11 +65,11 @@ class HazardSearch:
         rows = await SpatialQuery.rows(
             f"""
             WITH nearest AS (
-                SELECT DISTINCT ON (kind, valid_on) id, kind, valid_on
+                SELECT DISTINCT ON (kind, valid_on) id, kind, valid_on, collected_at
                 FROM hazard_bulletins WHERE valid_on >= $3
                 ORDER BY kind, valid_on, forecast_day, collected_at DESC)
             SELECT DISTINCT ON (nearest.kind, valid_on)
-                   nearest.kind, valid_on, touching.label, level, description, advice
+                   nearest.kind, valid_on, collected_at, touching.label, level, description, advice
             FROM nearest
             LEFT JOIN (
                 SELECT zone.* FROM hazard_areas AS area
@@ -86,6 +86,7 @@ class HazardSearch:
             PointHazard(
                 kind=HazardKind(row["kind"]),
                 valid_on=row["valid_on"],
+                collected_at=row["collected_at"],
                 level=0 if row["label"] is None else row["level"],
                 label=row["label"] or "",
                 description=row["description"] or "",

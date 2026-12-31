@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime
 
 import msgspec
 
@@ -13,6 +13,7 @@ class PointHazard(msgspec.Struct, frozen=True):
 
     kind: HazardKind
     valid_on: date
+    collected_at: datetime
     level: int | None
     label: str
     description: str

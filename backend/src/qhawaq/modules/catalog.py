@@ -7,6 +7,7 @@ from .archive.module import ArchiveModule
 from .earthquakes.module import EarthquakesModule
 from .forecast.module import ForecastModule
 from .hazards.module import HazardsModule
+from .lookup.module import LookupModule
 from .observations.module import ObservationsModule
 from .places.module import PlacesModule
 from .sources.module import SourcesModule
@@ -28,4 +29,5 @@ class ModuleCatalog:
             ForecastModule(),
             ObservationsModule(),
             SummariesModule(),
+            LookupModule(),
         ]

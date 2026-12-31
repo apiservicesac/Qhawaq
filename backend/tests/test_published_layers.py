@@ -55,6 +55,11 @@ class TestPublishedLayers:
             assert await api.database.fetch_value(tile.format('{"kind": "gully"}')) is False
             assert await api.database.fetch_value(tile.format('{"kind": "river_flood", "day": "nonsense"}')) is False
 
+    async def test_a_tile_never_uses_a_plan_shared_by_every_day(self, tmp_path: Path) -> None:
+        settings = "SELECT proconfig FROM pg_proc WHERE proname = 'hazard_tiles'"
+        async with PublicApi(tmp_path, PeruTime.today()) as api:
+            assert await api.database.fetch_value(settings) == ["plan_cache_mode=force_custom_plan"]
+
     async def test_yesterday_is_published_only_when_asked_for(self, tmp_path: Path) -> None:
         yesterday = PeruTime.today() - timedelta(days=1)
         tile = "SELECT length(published.hazard_tiles(5, 9, 17, '{}')) > 0"

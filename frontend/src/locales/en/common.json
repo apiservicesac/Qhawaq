@@ -1,0 +1,19 @@
+{
+  "close": "Close",
+  "retry": "Try again",
+  "notices": "Notices",
+  "load_failed": "The data could not be loaded",
+  "network_error": "The server does not answer. Check your connection.",
+  "previous_month": "Previous month",
+  "next_month": "Next month",
+  "see_original": "See original",
+  "no_data": "No data",
+  "page_failed": {
+    "title": "This page did not open",
+    "description": "Load it again. If it stays the same, try in a few minutes.",
+    "reload": "Load again"
+  },
+  "from": "From",
+  "to": "To",
+  "copy_refused": "Your browser did not allow copying"
+}

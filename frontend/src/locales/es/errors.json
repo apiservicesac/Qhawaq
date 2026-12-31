@@ -1,0 +1,12 @@
+{
+  "nothing_to_download": "No hay datos en ese lugar y esas fechas.",
+  "outside_peru": "Ese punto está fuera del Perú.",
+  "exports_busy": "Se están preparando muchos archivos. Inténtelo en un minuto.",
+  "invalid_zone": "La zona no es válida: sus lados no deben cruzarse.",
+  "invalid_period": "Esas fechas no son válidas para estos datos.",
+  "no_forecast": "Todavía no hay pronóstico.",
+  "place_not_found": "No se encontró ese lugar.",
+  "quota_exceeded": "Hizo muchas consultas seguidas. Espere un minuto.",
+  "source_unavailable": "La fuente no responde.",
+  "unknown_dataset": "Esos datos no existen."
+}

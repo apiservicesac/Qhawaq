@@ -1,0 +1,19 @@
+{
+  "close": "Cerrar",
+  "retry": "Volver a intentar",
+  "notices": "Avisos",
+  "load_failed": "No se pudieron cargar los datos",
+  "network_error": "No hay respuesta del servidor. Revise su conexión.",
+  "previous_month": "Mes anterior",
+  "next_month": "Mes siguiente",
+  "see_original": "Ver original",
+  "no_data": "Sin dato",
+  "page_failed": {
+    "title": "Esta página no abrió",
+    "description": "Vuelva a cargarla. Si sigue igual, inténtelo en unos minutos.",
+    "reload": "Volver a cargar"
+  },
+  "from": "Desde",
+  "to": "Hasta",
+  "copy_refused": "Su navegador no dejó copiar"
+}

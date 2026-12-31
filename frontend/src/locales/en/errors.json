@@ -1,0 +1,12 @@
+{
+  "nothing_to_download": "There is no data in that place and those dates.",
+  "outside_peru": "That point is outside Peru.",
+  "exports_busy": "Many files are being prepared. Try again in a minute.",
+  "invalid_zone": "The zone is not valid: its sides must not cross.",
+  "invalid_period": "Those dates are not valid for this data.",
+  "no_forecast": "There is no forecast yet.",
+  "place_not_found": "That place was not found.",
+  "quota_exceeded": "You made many requests in a row. Wait a minute.",
+  "source_unavailable": "The source does not answer.",
+  "unknown_dataset": "That data does not exist."
+}

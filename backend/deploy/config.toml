@@ -1,0 +1,20 @@
+# The secrets and the domain come from .env, through compose.yml.
+[server]
+host = "0.0.0.0"
+port = 3000
+log_format = "json"
+
+[session]
+cookie_secure = true
+
+[cors]
+origins = ["*"]   # an open API: any page may read it
+
+[archive]
+directory = "/var/lib/qhawaq"
+
+[network]
+client_address_header = "cf-connecting-ip"   # compose.yml lets only Cloudflare in
+
+[geoserver]
+address = "http://geoserver:8080/geoserver"

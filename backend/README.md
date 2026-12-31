@@ -10,12 +10,13 @@ The API and the data collection, built as modules of
 | `make start-gis` | Start GeoServer as well and publish the layers in it |
 | `make stop` | Stop them and keep the data |
 | `make test` | Run the tests against PostGIS |
-| `make backup` | Copy the database now |
-| `make check-backup` | Restore the last copy into a temporary database and count its rows |
 | `make check` | Lint, format, types and tests |
 
 The API answers on `http://127.0.0.1:3100`, with its reference at `/docs`.
 The [API guide](../docs/api.md) has examples in curl, Python and JavaScript.
+
+To put it on the internet, follow [deploy](deploy/README.md): `compose.yml` in this
+folder is only for development.
 
 ## Sources
 
@@ -54,7 +55,6 @@ The database holds what is in force. Everything collected stays in the folder se
 | `earthquakes/day=`, `airport_observations/day=` | day | Rows of that day, in GeoParquet |
 | `terrain` | tile | Altitudes of Peru, downloaded once |
 | `tiles` | layer | Boundaries and relief, in PMTiles |
-| `backups` | day | Copies of the database, kept a week |
 
 Days are Peru's. Cells are H3 at resolution 5, about 250 square kilometers. Temperatures are
 moved from the altitude of the model's terrain to the mean altitude of the cell, at 6.5
@@ -67,8 +67,8 @@ and distance of the strongest within 300, wherever it was, under the sea too.
 SELECT * FROM 'cells/*/*.parquet' WHERE day = '2026-12-31' AND cell = '858e62c3fffffff';
 ```
 
-The archive and the backups share the disk of the server: copy that folder to another
-machine if you cannot afford to lose them.
+The archive is on the disk of the server: copy that folder to another machine if you cannot
+afford to lose it.
 
 ## Map layers
 
@@ -81,8 +81,7 @@ list come `GET /v1/layers`, the styles of GeoServer and its layers.
 | `geoserver` | 3102 | The same layers as WMS and WFS. Optional, and the one that needs most memory, about 1 GB |
 
 Both read the `published` schema, made of views, with the user `qhawaq_reader`, who cannot
-see the tables nor write. `deploy/create_reader.sh` creates it, and has to run again after
-restoring a backup in another server.
+see the tables nor write. The API creates it when it starts, with `[layers] reader_password`.
 
 GeoServer keeps nothing: `qhawaq publish-layers` creates everything in it again. Run it after
 creating its container and after changing a layer; `make start-gis` does.

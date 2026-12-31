@@ -5,7 +5,7 @@ from datetime import timedelta
 from shapely import Point
 
 from qhawaq.modules.sources.collection import Collection
-from qhawaq.modules.sources.constants import SENAMHI_AGENCY, SENAMHI_SERVER
+from qhawaq.modules.sources.constants import SENAMHI_AGENCY, SENAMHI_PAGE, SENAMHI_SERVER
 from qhawaq.modules.sources.errors import SourceDataError
 from qhawaq.modules.sources.feature_collection import FeatureCollection
 from qhawaq.modules.sources.geojson import GeoJson
@@ -23,6 +23,7 @@ class StationSource(Source):
     title = "Network of weather stations"
     agency = SENAMHI_AGENCY
     server = SENAMHI_SERVER
+    url = SENAMHI_PAGE
     interval = timedelta(days=30)
 
     def __init__(self, service: SenamhiMapService, observations: ObservationRepository) -> None:

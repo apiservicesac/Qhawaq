@@ -24,4 +24,5 @@ ABSENT_GEOMETRY = b"null"
 
 SENAMHI_SERVER = "senamhi"
 SENAMHI_AGENCY = "SENAMHI"
+SENAMHI_PAGE = "https://idesep.senamhi.gob.pe/"
 SENAMHI_ADDRESS = "https://idesep.senamhi.gob.pe/geoserver/ows"

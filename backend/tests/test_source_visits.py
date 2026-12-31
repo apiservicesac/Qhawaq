@@ -23,6 +23,7 @@ class FallenSource(Source):
     title = "Fallen"
     agency = "Test"
     server = "test"
+    url = "https://agency.test/"
     interval = timedelta(hours=3)
 
     async def collect(self) -> Collection:
@@ -34,6 +35,7 @@ class HealthySource(Source):
     title = "Healthy"
     agency = "Test"
     server = "test"
+    url = "https://agency.test/"
     interval = timedelta(hours=3)
 
     def __init__(self) -> None:

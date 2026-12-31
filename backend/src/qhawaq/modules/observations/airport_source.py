@@ -19,6 +19,7 @@ class AirportSource(Source):
     title = "Airport measurements, METAR"
     agency = "NOAA"
     server = "aviation_weather"
+    url = "https://aviationweather.gov/data/metar/"
     interval = timedelta(hours=1)
 
     def __init__(self, downloader: Downloader, observations: ObservationRepository) -> None:

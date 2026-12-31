@@ -17,6 +17,7 @@ class SourceReport(msgspec.Struct, frozen=True):
     name: str
     title: str
     agency: str
+    url: str
     interval_seconds: int
     state: SourceState
     history: SourceHistory
@@ -27,6 +28,7 @@ class SourceReport(msgspec.Struct, frozen=True):
             name=source.name,
             title=source.title,
             agency=source.agency,
+            url=source.url,
             interval_seconds=int(source.interval.total_seconds()),
             state=cls.state_of(source, history, now),
             history=history,

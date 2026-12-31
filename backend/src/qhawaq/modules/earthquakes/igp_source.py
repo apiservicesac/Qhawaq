@@ -21,6 +21,7 @@ class IgpSource(Source):
     title = "Reported earthquakes"
     agency = SeismicAgency.IGP
     server = "igp"
+    url = "https://ultimosismo.igp.gob.pe/"
     interval = timedelta(minutes=2)
 
     def __init__(self, downloader: Downloader, earthquakes: EarthquakeRepository, window: RevisionWindow) -> None:

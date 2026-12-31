@@ -20,6 +20,7 @@ class GfsSource(Source):
     title = "GFS forecast at 0.25 degrees, seven days"
     agency = "NOAA"
     server = "noaa_open_data"
+    url = "https://registry.opendata.aws/noaa-gfs-bdp-pds/"
     interval = timedelta(minutes=30)
 
     def __init__(

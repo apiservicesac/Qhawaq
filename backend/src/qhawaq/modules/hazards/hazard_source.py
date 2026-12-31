@@ -5,7 +5,7 @@ from datetime import timedelta
 from typing import ClassVar
 
 from qhawaq.modules.sources.collection import Collection
-from qhawaq.modules.sources.constants import SENAMHI_AGENCY, SENAMHI_SERVER
+from qhawaq.modules.sources.constants import SENAMHI_AGENCY, SENAMHI_PAGE, SENAMHI_SERVER
 from qhawaq.modules.sources.source import Source
 
 from .bulletin_collector import BulletinCollector
@@ -16,6 +16,7 @@ from .hazard_layer import HazardLayer
 class HazardSource(Source):
     agency = SENAMHI_AGENCY
     server = SENAMHI_SERVER
+    url = SENAMHI_PAGE
     interval = timedelta(hours=3)
     layers: ClassVar[Sequence[HazardLayer]]
 

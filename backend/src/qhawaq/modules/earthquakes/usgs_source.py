@@ -21,6 +21,7 @@ class UsgsSource(Source):
     title = "Earthquakes in and around Peru"
     agency = SeismicAgency.USGS
     server = "usgs"
+    url = "https://earthquake.usgs.gov/earthquakes/map/"
     interval = timedelta(minutes=5)
 
     def __init__(self, downloader: Downloader, earthquakes: EarthquakeRepository, window: RevisionWindow) -> None:

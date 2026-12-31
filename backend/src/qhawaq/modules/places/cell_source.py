@@ -28,6 +28,7 @@ class CellSource(Source):
     title = "Altitude of the H3 cells of Peru"
     agency = "Terrain Tiles"
     server = "terrain_tiles"
+    url = "https://registry.opendata.aws/terrain-tiles/"
     interval = timedelta(days=365)
 
     def __init__(

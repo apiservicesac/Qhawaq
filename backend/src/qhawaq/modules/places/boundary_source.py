@@ -23,6 +23,7 @@ class BoundarySource(Source):
     title = "Departments, provinces and districts"
     agency = "IGN, published by OCHA"
     server = "humanitarian_data_exchange"
+    url = "https://data.humdata.org/dataset/cod-ab-per"
     interval = timedelta(days=365)
 
     def __init__(

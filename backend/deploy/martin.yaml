@@ -1,0 +1,67 @@
+# The vector tiles. Each source answers at /tiles/{source}/{z}/{x}/{y}, and /tiles/catalog
+# lists them. Without a prefix, Martin 2.1.0 can be made to redirect to another site
+# (GHSA-c8f2-cjpj-vgpv).
+route_prefix: /tiles
+
+cache:
+  size_mb: 256
+  tile_expiry: 5m       # the hazards change every three hours and the earthquakes in minutes
+cache_control: public, max-age=300
+
+postgres:
+  connection_string: ${DATABASE_URL}
+  pool_size: 8
+  auto_publish: false
+  functions:
+    hazards:            # ?kind=river_flood&day=2026-12-31
+      schema: published
+      function: hazard_tiles
+      minzoom: 0
+      maxzoom: 14
+      bounds: [-81.4, -18.4, -68.6, 0]
+  tables:
+    earthquakes:
+      schema: published
+      table: earthquakes
+      srid: 4326
+      geometry_column: location
+      geometry_type: POINT
+      bounds: [-86, -22, -64, 4]
+      properties:
+        agency: varchar
+        code: varchar
+        occurred_at: timestamptz
+        magnitude: float8
+        depth_kilometers: float8
+        reference: text
+        intensity: text
+    airports:
+      schema: published
+      table: airports
+      srid: 4326
+      geometry_column: location
+      geometry_type: POINT
+      bounds: [-86, -22, -64, 4]
+      properties:
+        airport: varchar
+        airport_name: text
+        observed_at: timestamptz
+        temperature_celsius: float8
+        wind_knots: float8
+        wind_direction_degrees: int2
+    stations:
+      schema: published
+      table: stations
+      srid: 4326
+      geometry_column: location
+      geometry_type: POINT
+      bounds: [-86, -22, -64, 4]
+      properties:
+        code: varchar
+        name: text
+        category: varchar
+        altitude_meters: float8
+
+pmtiles:                # boundaries and relief, which the API writes in this folder
+  paths:
+    - /var/lib/qhawaq/tiles

@@ -48,6 +48,40 @@ services:
       - ./deploy:/deploy:ro
       - data:/var/lib/qhawaq
 
+  reader:
+    image: postgis/postgis:18-3.7
+    entrypoint: ["sh", "/deploy/create_reader.sh"]
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      PGHOST: database
+      PGUSER: qhawaq
+      PGPASSWORD: qhawaq
+      PGDATABASE: qhawaq
+      READER_PASSWORD: qhawaq_reader
+    volumes:
+      - ./deploy:/deploy:ro
+
+  tiles:
+    restart: unless-stopped
+    image: ghcr.io/maplibre/martin:2.1.0
+    command: ["--config", "/etc/martin.yaml"]
+    depends_on:
+      reader:
+        condition: service_completed_successfully
+    environment:
+      DATABASE_URL: postgres://qhawaq_reader:qhawaq_reader@database:5432/qhawaq
+    volumes:
+      - ./deploy/martin.yaml:/etc/martin.yaml:ro
+      - data:/var/lib/qhawaq:ro
+    healthcheck:
+      test: ["CMD", "martin", "health"]
+      interval: 5s
+      retries: 12
+    ports:
+      - "127.0.0.1:3101:3000"
+
 volumes:
   database:
   data:

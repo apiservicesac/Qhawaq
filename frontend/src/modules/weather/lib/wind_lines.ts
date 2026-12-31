@@ -1,13 +1,14 @@
 import type { Position } from 'geojson'
-import type { Color, FieldData } from '../types/weather.types'
+import type { FieldData } from '../types/weather.types'
 import { WIND_LINES } from './constants'
 import { createSampler } from './field_grid'
 
 const { spacing, steps, stride, least, fade } = WIND_LINES
 
 export interface WindLine {
-  path:   Position[]
-  colors: Color[]
+  path:      Position[]
+  // From 0, invisible, to 1, for each point of the path.
+  strengths: number[]
 }
 
 // Every other row is shifted, so the lines do not form columns.
@@ -42,6 +43,6 @@ export function windLines(data: FieldData, step: number): WindLine[] {
   }
   return startingPoints(data).map(follow).filter(path => path.length > 2).map(path => ({
     path,
-    colors: path.map((point, index): Color => [255, 255, 255, (50 + (205 * index) / (path.length - 1)) * strengthAt(point, data)]),
+    strengths: path.map((point, index) => (0.2 + (0.8 * index) / (path.length - 1)) * strengthAt(point, data)),
   }))
 }

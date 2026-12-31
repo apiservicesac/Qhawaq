@@ -20,9 +20,9 @@ describe('windLines', () => {
   it('grows stronger with the wind and fades on the edge', () => {
     const lines = windLines(windOf(1, 0), 0)
     const inside = lines.find(({ path }) => path[0][0] > -77 && path[0][0] < -75 && path[0][1] < -3 && path[0][1] > -5)
-    expect(inside?.colors[0][3]).toBe(50)
-    expect(inside?.colors.at(-1)?.[3]).toBe(255)
-    expect(lines.find(({ path }) => path[0][0] === -80)?.colors[0][3]).toBe(0)
+    expect(inside?.strengths[0]).toBeCloseTo(0.2)
+    expect(inside?.strengths.at(-1)).toBeCloseTo(1)
+    expect(lines.find(({ path }) => path[0][0] === -80)?.strengths[0]).toBe(0)
   })
 
   it('draws nothing when the air is still', () => {

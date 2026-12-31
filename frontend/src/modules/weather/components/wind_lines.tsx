@@ -1,22 +1,19 @@
 import { useMemo } from 'react'
-import { PathLayer } from '@deck.gl/layers'
-import type { MapLibreLayerProps } from '@deck.gl/maplibre'
+import { Layer, Source } from '@vis.gl/react-maplibre'
 import { AREAS_ANCHOR } from '@/modules/map'
 import { useForecastField } from '../api/use_forecast_field'
 import { nearestTime } from '../lib/field_grid'
-import { windLines, type WindLine } from '../lib/wind_lines'
-import DeckLayers from './deck_layers'
+import { windLines } from '../lib/wind_lines'
+import { windShapes } from '../lib/wind_shapes'
 
 export default function WindLines({ moment }: { moment: Date }) {
   const { data } = useForecastField('wind')
   const step = data ? nearestTime(data.times, moment) : null
-  const lines = useMemo(() => data && step !== null ? windLines(data, step) : [], [data, step])
+  const shapes = useMemo(() => windShapes(data && step !== null ? windLines(data, step) : []), [data, step])
   return (
-    <DeckLayers layers={[
-      new PathLayer<WindLine, MapLibreLayerProps>({
-        id: 'wind_lines', data: lines, getPath: ({ path }) => path as [number, number][], getColor: ({ colors }) => colors,
-        getWidth: 1.4, widthUnits: 'pixels', capRounded: true, jointRounded: true, beforeId: AREAS_ANCHOR,
-      }),
-    ]} />
+    <Source id="wind_lines" type="geojson" data={shapes}>
+      <Layer id="wind_lines" type="line" beforeId={AREAS_ANCHOR}
+        paint={{ 'line-color': '#FFFFFF', 'line-width': 1.4, 'line-opacity': ['get', 'strength'] }} />
+    </Source>
   )
 }

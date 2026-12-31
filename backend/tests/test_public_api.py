@@ -68,6 +68,9 @@ class TestPublicApi:
                 await api.archive.save(
                     name, pyarrow.table({"cell": [api.CELL], "precipitation_millimeters": [4.25 + ahead]})
                 )
+            warm = pyarrow.table({"cell": [api.CELL], "minimum_temperature_celsius": [18.5]})
+            await api.archive.save(f"cells/day={today + timedelta(days=2)}/cells.parquet", warm)
+            known = await api.get("/days")
             week = await api.get(f"/days/{today}/week")
             before = await api.get("/forecast/wind")
             await api.save_forecast()
@@ -75,7 +78,8 @@ class TestPublicApi:
             temperature = await api.get("/forecast/temperature")
 
         shown = {layer["layer"]: layer["days"] for layer in days.json()}
-        assert shown == {"river_flood": [str(today)], "weather_summary": [str(today)]}
+        assert shown == {"river_flood": [str(today)], "weather_summary": []}
+        assert known.json()[-1]["days"] == [str(today + timedelta(days=2))]
         assert len(weather.json()["cells"]) == 2
         assert weather.json()["precipitation_millimeters"] == [None, None]
         assert empty.json()["cells"] == []

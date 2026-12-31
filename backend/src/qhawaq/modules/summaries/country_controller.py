@@ -28,7 +28,7 @@ class CountryController:
 
     async def days(self, request: Request) -> list[LayerDaysResponse]:
         hazards = await HazardSearch().days()
-        weather = CellHistory(Ports.of(request.app).get(ArchiveStorage)).days()
+        weather = await CellHistory(Ports.of(request.app).get(ArchiveStorage)).weather_days()
         return [
             *(LayerDaysResponse(layer=kind, days=days) for kind, days in hazards.items()),
             LayerDaysResponse(layer=WEATHER_LAYER, days=weather),

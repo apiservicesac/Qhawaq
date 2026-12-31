@@ -8,6 +8,7 @@ from .downloads.module import DownloadsModule
 from .earthquakes.module import EarthquakesModule
 from .forecast.module import ForecastModule
 from .hazards.module import HazardsModule
+from .layers.module import LayersModule
 from .lookup.module import LookupModule
 from .observations.module import ObservationsModule
 from .places.module import PlacesModule
@@ -30,6 +31,7 @@ class ModuleCatalog:
             ForecastModule(),
             ObservationsModule(),
             SummariesModule(),
+            LayersModule(),
             LookupModule(),
             DownloadsModule(),
         ]

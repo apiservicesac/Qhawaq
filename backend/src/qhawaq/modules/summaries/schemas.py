@@ -35,6 +35,16 @@ class CountryDayResponse(Response):
     maximum_wind_meters_per_second: list[float | None]
 
 
+class CountryWeekResponse(Response):
+    """The rain of the days from `start` that there is data of, up to seven, added up in every
+    cell. `days` tells how many they are."""
+
+    start: date
+    days: int
+    cells: list[str]
+    precipitation_millimeters: list[float | None]
+
+
 class LayerDaysResponse(Response):
     """The days there is something to show of a layer."""
 

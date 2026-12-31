@@ -12,7 +12,7 @@ from qhawaq.modules.hazards.hazard_search import HazardSearch
 from .cell_history import CellHistory
 from .constants import WEATHER_LAYER
 from .country_day import CountryDay
-from .schemas import CountryDayResponse, LayerDaysResponse
+from .schemas import CountryDayResponse, CountryWeekResponse, LayerDaysResponse
 
 
 class CountryController:
@@ -21,6 +21,9 @@ class CountryController:
         self.router.add_api_route("", self.days, methods=["GET"], summary="The days each layer can be shown of")
         self.router.add_api_route(
             "/{day}", self.weather, methods=["GET"], summary="The weather of a day in every cell of the country"
+        )
+        self.router.add_api_route(
+            "/{day}/week", self.week, methods=["GET"], summary="The rain of the seven days from one, added up by cell"
         )
 
     async def days(self, request: Request) -> list[LayerDaysResponse]:
@@ -33,3 +36,6 @@ class CountryController:
 
     async def weather(self, request: Request, day: date) -> CountryDayResponse:
         return await CountryDay(Ports.of(request.app).get(ArchiveStorage)).read(day)
+
+    async def week(self, request: Request, day: date) -> CountryWeekResponse:
+        return await CountryDay(Ports.of(request.app).get(ArchiveStorage)).week(day)

@@ -10,6 +10,7 @@ class FoundPlace(msgspec.Struct, frozen=True):
     level: PlaceLevel
     name: str
     altitude_meters: float
+    square_kilometers: float
     latitude: float
     longitude: float
     cell: str

@@ -49,3 +49,6 @@ WEATHER_WARNING_LAYER = HazardLayer(
 )
 
 WIDEST_ZONE_DEGREES = 10
+
+# Less than this is the edge of a neighbor and not a hazard of the place.
+SMALLEST_SHARE_PERCENT = 0.1

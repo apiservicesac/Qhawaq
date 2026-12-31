@@ -23,8 +23,10 @@ from .bulletin_collector import BulletinCollector
 from .bulletin_upkeep import BulletinUpkeep
 from .cell_level_archive import CellLevelArchive
 from .constants import SECONDS_BETWEEN_UPKEEPS
+from .hazard_coverage import HazardCoverage
 from .hazard_search import HazardSearch
 from .hazard_source import GullySource, RiverFloodSource, WeatherWarningSource, WildfireSource
+from .place_hazard_search import PlaceHazardSearch
 from .repository import HazardRepository
 from .router import HazardsController
 
@@ -35,7 +37,7 @@ class HazardsModule(Module):
     requires = (SourceCatalog, Downloader, ParsingProcess, TableArchive)
 
     def __init__(self) -> None:
-        self.routers = (HazardsController(HazardSearch(), ZoneReader(PlaceRepository())).router,)
+        self.routers = (HazardsController(HazardSearch(), PlaceHazardSearch(), ZoneReader(PlaceRepository())).router,)
 
     async def on_startup(self, app: FastAPI) -> None:
         ports = Ports.of(app)
@@ -44,6 +46,7 @@ class HazardsModule(Module):
             ports.get(ParsingProcess),
             HazardRepository(),
             BulletinArchive(ports.get(TableArchive)),
+            HazardCoverage(),
         )
         ports.get(SourceCatalog).register(
             WeatherWarningSource(bulletins),
@@ -65,4 +68,7 @@ class HazardsModule(Module):
             CellRepository(),
             ports.get(ParsingProcess),
         )
-        return (Periodic("bulletin upkeep", upkeep.run, every=SECONDS_BETWEEN_UPKEEPS, first_after=60),)
+        return (
+            Periodic("bulletin upkeep", upkeep.run, every=SECONDS_BETWEEN_UPKEEPS, first_after=60),
+            Periodic("hazard coverage", HazardCoverage().measure_pending, every=SECONDS_BETWEEN_UPKEEPS, first_after=5),
+        )

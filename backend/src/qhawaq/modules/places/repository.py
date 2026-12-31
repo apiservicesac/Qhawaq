@@ -4,6 +4,8 @@ from collections.abc import Mapping, Sequence
 
 from shapely.geometry.base import BaseGeometry
 
+from qhawaq.shared.spatial_query import SpatialQuery
+
 from .errors import PlaceNotFoundError
 from .models import PlaceModel
 from .place import Place
@@ -28,6 +30,7 @@ class PlaceRepository:
             on_conflict=("code",),
             update_fields=("level", "name", "area", "center", "cell", "altitude_meters"),
         )
+        await SpatialQuery.rows("UPDATE places SET square_kilometers = ST_Area(area::geography) / 1000000")
 
     async def department_areas(self) -> list[BaseGeometry]:
         departments = await PlaceModel.filter(level=PlaceLevel.DEPARTMENT).order_by("code")

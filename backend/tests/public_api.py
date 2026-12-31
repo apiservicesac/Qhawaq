@@ -62,10 +62,10 @@ class PublicApi:
             database=DatabaseConfig(url=self.database.url),
             sections=self.sections,
         )
-        application = QhawaqApplication(config).build()
-        await self.opened.enter_async_context(application.router.lifespan_context(application))
+        self.application = QhawaqApplication(config).build()
+        await self.opened.enter_async_context(self.application.router.lifespan_context(self.application))
         self.client = await self.opened.enter_async_context(
-            AsyncClient(transport=ASGITransport(application), base_url="http://qhawaq.test/v1")
+            AsyncClient(transport=ASGITransport(self.application), base_url="http://qhawaq.test/v1")
         )
         await self.fill()
         return self
@@ -91,6 +91,7 @@ class PublicApi:
                 center=self.LIMA,
                 cell=self.CELL,
                 altitude_meters=150,
+                square_kilometers=12_000,
             )
         await self.save_bulletin(forecast_day=2, level=1)
         await self.save_bulletin(forecast_day=1, level=3)
@@ -101,7 +102,7 @@ class PublicApi:
                 Earthquake(SeismicAgency.IGP, "far", moment, Point(-71.0, -16.0), 40, 6.5, "Arequipa"),
             ]
         )
-        self.save_terrain()
+        self.save_terrain(self.LIMA)
         row = {"cell": [self.CELL, h3.latlng_to_cell(-13.52, -71.97, CELL_RESOLUTION)], "gully_level": [3, None]}
         await self.archive.save(f"cells/day={self.today}/cells.parquet", pyarrow.table(row))
 
@@ -119,9 +120,9 @@ class PublicApi:
         await BulletinArchive(self.archive).save(bulletin)
         await HazardRepository().save(bulletin)
 
-    def save_terrain(self) -> None:
+    def save_terrain(self, point: Point) -> None:
         """A tile where everything is 100 meters high."""
-        tile = TerrainTile.holding(self.LIMA, TERRAIN_ZOOM)
+        tile = TerrainTile.holding(point, TERRAIN_ZOOM)
         colors = numpy.stack([numpy.full((256, 256), value, numpy.uint8) for value in (128, 100, 0)])
         with MemoryFile() as memory:
             with memory.open(driver="PNG", width=256, height=256, count=3, dtype="uint8") as image:

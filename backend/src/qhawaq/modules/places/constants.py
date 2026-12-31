@@ -19,6 +19,6 @@ TERRAIN_ZOOM = 10
 SIMULTANEOUS_TILES = 8
 
 PLACE_COLUMNS = """
-    code, level, name, altitude_meters, cell,
+    code, level, name, altitude_meters, round(square_kilometers::numeric, 1)::float AS square_kilometers, cell,
     round(ST_Y(center)::numeric, 6)::float AS latitude, round(ST_X(center)::numeric, 6)::float AS longitude
 """

@@ -15,6 +15,7 @@ class HazardBulletinModel(Model):
     valid_on = fields.DateField()
     signature = fields.CharField(max_length=64)
     collected_at = fields.DatetimeField()
+    measured_at = fields.DatetimeField(null=True)
     zones: fields.ReverseRelation[HazardZoneModel]
 
     class Meta(Model.Meta):
@@ -48,3 +49,19 @@ class HazardAreaModel(Model):
 
     class Meta(Model.Meta):
         table = "hazard_areas"
+
+
+class HazardCoverageModel(Model):
+    """How much of a district each level of a bulletin covers."""
+
+    id = fields.BigIntField(primary_key=True)
+    bulletin: fields.ForeignKeyRelation[HazardBulletinModel] = fields.ForeignKeyField(
+        "models.HazardBulletinModel", related_name="coverage"
+    )
+    district = fields.CharField(max_length=6)
+    level = fields.SmallIntField(null=True)
+    square_kilometers = fields.FloatField()
+
+    class Meta(Model.Meta):
+        table = "hazard_coverage"
+        unique_together = (("bulletin", "district", "level"),)

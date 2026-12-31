@@ -16,6 +16,7 @@ class PlaceModel(Model):
     center = GeometryField("Point")
     cell = fields.CharField(max_length=16)
     altitude_meters = fields.FloatField()
+    square_kilometers = fields.FloatField(null=True)
 
     class Meta(Model.Meta):
         table = "places"

@@ -28,3 +28,9 @@ downloads_per_minute = 10
 
 [network]
 client_address_header = ""   # "cf-connecting-ip" only behind Cloudflare
+
+[geoserver]            # only to run `qhawaq publish-layers`
+address = "http://geoserver:8080/geoserver"
+user = "admin"
+password = "CHANGE_ME"
+database_url = "postgres://qhawaq_reader:CHANGE_ME@database:5432/qhawaq"

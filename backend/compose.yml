@@ -82,6 +82,35 @@ services:
     ports:
       - "127.0.0.1:3101:3000"
 
+  # Only for desktop programs such as QGIS: `make start-gis`. The API and the tiles do not need it.
+  geoserver:
+    profiles: [gis]
+    restart: unless-stopped
+    image: docker.osgeo.org/geoserver:3.0.3
+    depends_on:
+      reader:
+        condition: service_completed_successfully
+    environment:
+      GEOSERVER_ADMIN_USER: admin
+      GEOSERVER_ADMIN_PASSWORD: local-development-only
+      SKIP_DEMO_DATA: "true"
+      # A day without warnings is an empty map, not an error.
+      EXTRA_JAVA_OPTS: -Xms256m -Xmx1g -Dorg.geoserver.wms.exceptionOnInvalidDimension=false
+    ports:
+      - "127.0.0.1:3102:8080"
+
+  layers:
+    profiles: [gis]
+    build: .
+    command: ["qhawaq", "publish-layers"]
+    healthcheck:
+      disable: true
+    depends_on:
+      geoserver:
+        condition: service_healthy
+    volumes:
+      - ./deploy/config.development.toml:/etc/qhawaq/config.toml:ro
+
 volumes:
   database:
   data:

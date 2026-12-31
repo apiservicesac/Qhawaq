@@ -35,6 +35,14 @@ jobs:
         run: docker compose up --build --wait
       - name: Ask whether it is ready
         run: curl --fail --silent --show-error http://127.0.0.1:3100/health/ready
+      - name: Publish the layers in GeoServer
+        run: make start-gis
+      - name: Ask GeoServer and Martin for a layer
+        run: |
+          curl --fail --silent --show-error http://127.0.0.1:3101/tiles/earthquakes
+          curl --fail --silent --show-error --output /dev/null --write-out '%{content_type}' \
+            'http://127.0.0.1:3102/geoserver/qhawaq/wms?service=WMS&version=1.1.1&request=GetMap&layers=river_floods&styles=&srs=EPSG:4326&bbox=-82,-19,-68,1&width=100&height=140&format=image/png' \
+            | grep image/png
 
   security:
     name: Dependencies and secrets

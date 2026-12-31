@@ -1,4 +1,4 @@
-.PHONY: install start stop backup check-backup database lint format format-check typecheck test check
+.PHONY: install start start-gis stop backup check-backup database lint format format-check typecheck test check
 
 install:
 	uv sync
@@ -6,8 +6,12 @@ install:
 start:
 	docker compose up --build --wait
 
+start-gis:
+	docker compose --profile gis up --build --wait geoserver
+	docker compose --profile gis run --rm layers
+
 stop:
-	docker compose down
+	docker compose --profile gis down
 
 backup:
 	docker compose run --rm backup once

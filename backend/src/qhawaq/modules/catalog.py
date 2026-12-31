@@ -7,6 +7,7 @@ from .archive.module import ArchiveModule
 from .downloads.module import DownloadsModule
 from .earthquakes.module import EarthquakesModule
 from .forecast.module import ForecastModule
+from .geoserver.module import GeoserverModule
 from .hazards.module import HazardsModule
 from .layers.module import LayersModule
 from .lookup.module import LookupModule
@@ -34,6 +35,7 @@ class ModuleCatalog:
             SummariesModule(),
             LayersModule(),
             TilesModule(),
+            GeoserverModule(),
             LookupModule(),
             DownloadsModule(),
         ]

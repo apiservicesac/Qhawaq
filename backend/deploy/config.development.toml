@@ -14,3 +14,8 @@ secret = "local-development-only-never-use-this-value-in-a-deployment"
 
 [cors]
 origins = ["*"]
+
+[geoserver]
+address = "http://geoserver:8080/geoserver"
+password = "local-development-only"
+database_url = "postgres://qhawaq_reader:qhawaq_reader@database:5432/qhawaq"

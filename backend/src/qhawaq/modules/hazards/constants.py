@@ -50,6 +50,10 @@ WEATHER_WARNING_LAYER = HazardLayer(
     ends="fech_fin",
 )
 
+# Some numbers of warnings are never used: the year ends after this many in a row.
+UNUSED_NUMBERS_AT_THE_END = 15
+HIGHEST_NUMBER = 600
+
 WIDEST_ZONE_DEGREES = 10
 
 # Less than this is the edge of a neighbor and not a hazard of the place.

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Sequence
 from datetime import date, timedelta
 
 import pyarrow
@@ -36,11 +37,14 @@ class DailySummary:
         self.earthquakes = earthquakes
 
     async def write_recent(self) -> None:
+        today = PeruTime.today()
+        await self.write([today + timedelta(days=distance) for distance in range(-DAYS_BEFORE, DAYS_AHEAD + 1)])
+
+    async def write(self, days: Sequence[date]) -> None:
         cells = [cell.cell for cell in await self.cells.all()]
         if not cells:
             return
-        for distance in range(-DAYS_BEFORE, DAYS_AHEAD + 1):
-            day = PeruTime.today() + timedelta(days=distance)
+        for day in days:
             await self.archive.save(f"cells/day={day}/cells.parquet", await self.table(day, cells))
 
     async def table(self, day: date, cells: list[str]) -> pyarrow.Table:

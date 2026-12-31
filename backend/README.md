@@ -18,6 +18,26 @@ The [API guide](../docs/api.md) has examples in curl, Python and JavaScript.
 To put it on the internet, follow [deploy](deploy/README.md): `compose.yml` in this
 folder is only for development.
 
+## Past days
+
+The service keeps what it collects from the day it starts. To bring the days before, up to a year:
+
+```sh
+docker compose run --rm --detach --name qhawaq-past api qhawaq collect-past 2026-01-01
+docker logs --follow qhawaq-past
+```
+
+It takes about two hours for a year, beside the service, and it can be repeated: it goes on with
+the days that are missing.
+
+| Data | Past days |
+|---|---|
+| Weather | The GFS forecast issued as each day began |
+| Weather warnings | Those in force each day |
+| Airport measurements | Every report, from the [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/) |
+| Earthquakes and natural events | They come by themselves, since the start of the year and for a year |
+| River floods, gullies and wildfires | None: SENAMHI only publishes the current ones |
+
 ## Sources
 
 | Source | Every | What it brings |

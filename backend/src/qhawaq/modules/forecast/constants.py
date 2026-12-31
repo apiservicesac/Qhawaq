@@ -8,6 +8,8 @@ CYCLES_SEARCHED = 4
 DAYS_COVERED = 7
 HOURS_PER_STEP = 3
 FORECAST_HOURS = tuple(range(HOURS_PER_STEP, DAYS_COVERED * 24 + 1, HOURS_PER_STEP))
+# Of a past day, only the hours of the run of midnight that cover it whole in Peru.
+PAST_DAY_HOURS = tuple(range(HOURS_PER_STEP, 28, HOURS_PER_STEP))
 SIMULTANEOUS_HOURS = 6
 HOURLY_VARIABLES = (
     ForecastVariable.TEMPERATURE,

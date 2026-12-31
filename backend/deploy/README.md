@@ -31,6 +31,18 @@ curl https://api.example.org/health/ready
 curl https://api.example.org/v1/sources
 ```
 
+## Past days
+
+To fill the days before the server started, up to a year, once the first data have arrived:
+
+```sh
+docker compose run --rm --detach --name qhawaq-past api qhawaq collect-past 2026-01-01
+docker logs --follow qhawaq-past
+```
+
+The [backend guide](../README.md#past-days) says what each agency still has. The warnings of a
+year take about 3 GB of disk.
+
 ## Update
 
 ```sh

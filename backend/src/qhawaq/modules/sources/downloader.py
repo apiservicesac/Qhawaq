@@ -1,12 +1,14 @@
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 
 import httpx2
 import msgspec
 
 from .constants import DOWNLOAD_TIMEOUT, USER_AGENT
 from .errors import SourceDataError, SourceUnavailableError
+
+type Parameters = Mapping[str, str | Sequence[str]]
 
 
 class Downloader:
@@ -36,11 +38,11 @@ class Downloader:
         self.require_success(response)
         return True
 
-    async def read(self, url: str, parameters: Mapping[str, str] | None = None) -> bytes:
+    async def read(self, url: str, parameters: Parameters | None = None) -> bytes:
         return (await self.request(url, parameters)).content
 
     async def read_json[Expected](
-        self, url: str, expected: type[Expected], parameters: Mapping[str, str] | None = None
+        self, url: str, expected: type[Expected], parameters: Parameters | None = None
     ) -> Expected:
         content = await self.read(url, parameters)
         try:
@@ -55,7 +57,10 @@ class Downloader:
         return response.content
 
     async def request(
-        self, url: str, parameters: Mapping[str, str] | None = None, headers: Mapping[str, str] | None = None
+        self,
+        url: str,
+        parameters: Parameters | None = None,
+        headers: Mapping[str, str] | None = None,
     ) -> httpx2.Response:
         try:
             response = await self.client.get(url, params=parameters, headers=headers)

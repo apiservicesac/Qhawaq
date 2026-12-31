@@ -7,6 +7,7 @@ from tortoise.queryset import QuerySet
 
 from qhawaq.shared.peru_time import PeruTime
 
+from .constants import DAYS_OF_KNOWN_AIRPORTS, ROWS_PER_INSERT
 from .models import AirportObservationModel, WeatherStationModel
 
 
@@ -17,6 +18,20 @@ class ObservationRepository:
             on_conflict=("airport", "observed_at"),
             update_fields=("temperature_celsius", "wind_knots", "wind_direction_degrees", "report"),
         )
+
+    async def add_airports(self, observations: Sequence[AirportObservationModel]) -> None:
+        """Those already stored stay as they are."""
+        await AirportObservationModel.bulk_create(observations, batch_size=ROWS_PER_INSERT, ignore_conflicts=True)
+
+    async def airports(self) -> dict[str, AirportObservationModel]:
+        """The last observation of each airport that still reports, by its code."""
+        latest = await self.latest_airport_moment()
+        if latest is None:
+            return {}
+        recent = await AirportObservationModel.filter(observed_at__gt=latest - DAYS_OF_KNOWN_AIRPORTS).order_by(
+            "observed_at"
+        )
+        return {observation.airport: observation for observation in recent}
 
     async def latest_airport_moment(self) -> datetime | None:
         latest = await AirportObservationModel.all().order_by("-observed_at").first()

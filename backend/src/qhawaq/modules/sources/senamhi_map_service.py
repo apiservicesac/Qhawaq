@@ -12,7 +12,8 @@ class SenamhiMapService:
     def __init__(self, downloader: Downloader) -> None:
         self.downloader = downloader
 
-    async def read(self, layer: str, only: Sequence[str] = ()) -> bytes:
+    async def read(self, layer: str, only: Sequence[str] = (), view: str = "") -> bytes:
+        """Some layers are views that take a parameter, such as which warning to show."""
         parameters = {
             "service": "WFS",
             "version": "2.0.0",
@@ -22,4 +23,6 @@ class SenamhiMapService:
         }
         if only:
             parameters["propertyName"] = ",".join(only)
+        if view:
+            parameters["viewparams"] = view
         return await self.downloader.read(SENAMHI_ADDRESS, parameters)

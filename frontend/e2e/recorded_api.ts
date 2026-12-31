@@ -3,6 +3,9 @@ import { test as base, type Route } from '@playwright/test'
 
 const RECORDED_AT = new Date('2026-12-30T19:30:00-05:00')
 
+// A tile of altitudes where everything is at sea level.
+const SEA_LEVEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNoYGAAAAGEAIH5/mWIAAAAAElFTkSuQmCC', 'base64')
+
 const answer = (name: string) => readFileSync(new URL(`./answers/${name}.json`, import.meta.url), 'utf8')
 
 function answerName({ pathname, searchParams }: URL): string {
@@ -30,7 +33,10 @@ export const test = base.extend({
     await page.clock.setFixedTime(RECORDED_AT)
     await page.route('**/v1/**', answerApi)
     await page.route('**/tiles/**', route => route.fulfill({ status: 204, body: '' }))
-    await page.route('**/gibs.earthdata.nasa.gov/**', route => route.fulfill({ status: 204, body: '' }))
+    await page.route('**/tiles/relief/*/*/*', route => route.fulfill({ body: SEA_LEVEL, contentType: 'image/png' }))
+    for (const server of ['gibs.earthdata.nasa.gov', 'tiles.maps.eox.at', 'tiles.openfreemap.org']) {
+      await page.route(`https://${server}/**`, route => route.fulfill({ status: 204, body: '' }))
+    }
     await provide(page)
   },
 })

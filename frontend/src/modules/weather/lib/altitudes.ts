@@ -11,10 +11,13 @@ export async function loadAltitudes(): Promise<Float32Array> {
   const context = canvas.getContext('2d', { willReadFrequently: true })
   if (!context) throw new Error('This browser cannot read images')
   const tiles = Array.from({ length: columns * rows }, (_, index) => [index % columns, Math.floor(index / columns)])
-  await Promise.all(tiles.map(async ([column, row]) => {
+  const drawn = await Promise.all(tiles.map(async ([column, row]) => {
     const image = await loadImage(`${env.TILES_BASE}/relief/${zoom}/${left + column}/${top + row}`).catch(() => null)
     if (image) context.drawImage(image, column * pixels, row * pixels, pixels, pixels)
+    return image !== null
   }))
+  // At sea level everywhere, the mountains would look warm.
+  if (!drawn.includes(true)) throw new Error('The altitudes did not arrive')
   const { data } = context.getImageData(0, 0, FIELD_WIDTH, FIELD_HEIGHT)
   return Float32Array.from({ length: FIELD_WIDTH * FIELD_HEIGHT }, (_, index) => {
     const [red, green, blue, alpha] = data.subarray(index * 4, index * 4 + 4)

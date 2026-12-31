@@ -26,6 +26,11 @@ container of `compose.yml`.
   documentation. The names an agency gives to its columns appear only in `constants.py`,
   beside ours.
 
+In `frontend/` the rules are the same, with functions instead of classes: one component, hook
+or idea per file, file names in snake_case, and every text a person reads in `src/locales`, in
+Spanish and English. A feature lives in `src/modules/<name>` and the others use only what its
+`index.ts` exports. Its [README](frontend/README.md) has the commands.
+
 ## Modules
 
 A feature is a kernel module in `backend/src/qhawaq/modules/<name>`, registered in

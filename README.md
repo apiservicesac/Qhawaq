@@ -12,7 +12,8 @@ value carries its source, its date and a link to the original.
 Under construction. The backend collects its sources on its own, keeps their history in
 Parquet and serves everything through its [API](docs/api.md), to
 [AI assistants](docs/assistants.md) through MCP, as vector tiles and, for programs such as
-QGIS, as WMS and WFS. It is not on the internet yet; the web map comes later.
+QGIS, as WMS and WFS. The web map shows it on computers and phones, in Spanish and
+English. It is not on the internet yet.
 
 ## Run it
 
@@ -21,14 +22,17 @@ You need Docker with Compose.
 ```sh
 cd backend
 docker compose up --build --wait
-curl http://127.0.0.1:3100/health/ready
 ```
+
+The API answers at <http://127.0.0.1:3100>. To open the map, follow the
+[README of the frontend](frontend/README.md).
 
 ## Repository
 
 | Folder | Contents |
 |---|---|
 | `docs` | [Guide to the API](docs/api.md), with examples, and [how to connect an AI assistant](docs/assistants.md) |
+| `frontend` | Web map, in TypeScript with React, Vite and MapLibre |
 | `backend` | API and data collection, in Python on [dooservice-kernel](https://github.com/dooservice/kernel) |
 
 ## Contributing

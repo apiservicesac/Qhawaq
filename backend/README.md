@@ -23,11 +23,12 @@ folder is only for development.
 The service keeps what it collects from the day it starts. To bring the days before, up to a year:
 
 ```sh
-docker compose run --rm --detach --name qhawaq-past api qhawaq collect-past 2026-01-01
+docker compose run --detach --name qhawaq-past api qhawaq collect-past 2026-01-01
 docker logs --follow qhawaq-past
+docker rm qhawaq-past            # once it has finished
 ```
 
-It takes about two hours for a year, beside the service, and it can be repeated: it goes on with
+It takes about an hour for a year, beside the service, and it can be repeated: it goes on with
 the days that are missing.
 
 | Data | Past days |

@@ -36,12 +36,13 @@ curl https://api.example.org/v1/sources
 To fill the days before the server started, up to a year, once the first data have arrived:
 
 ```sh
-docker compose run --rm --detach --name qhawaq-past api qhawaq collect-past 2026-01-01
+docker compose run --detach --name qhawaq-past api qhawaq collect-past 2026-01-01
 docker logs --follow qhawaq-past
+docker rm qhawaq-past            # once it has finished
 ```
 
 The [backend guide](../README.md#past-days) says what each agency still has. The warnings of a
-year take about 3 GB of disk.
+year take about 5 GB of disk.
 
 ## Update
 

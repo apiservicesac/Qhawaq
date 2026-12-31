@@ -7,15 +7,17 @@ parameter and field is at `/docs` and `/openapi.json`.
 | Route | What it answers |
 |---|---|
 | `GET /v1/place` | Everything known of a point: place, altitude, forecast, hazards and earthquakes, each with its source |
+| `GET /v1/place/timeline` | What happened in a place day by day: hazards, earthquakes, heavy rain and natural events |
 | `GET /v1/places` | Departments, provinces and districts, by name, level or the place that contains them |
 | `GET /v1/places/{code}` | One place by its ubigeo; `/boundary` gives its shape |
 | `GET /v1/hazards` | The bulletins in force |
 | `GET /v1/hazards/{kind}` | Areas of `river_flood`, `gully`, `wildfire` or `weather` that touch a zone |
 | `GET /v1/hazards/{kind}/places` | Departments, provinces or districts that a hazard touches, the worst first, and how much of each |
 | `GET /v1/earthquakes` | Earthquakes of the last year, by dates, zone and magnitude |
+| `GET /v1/natural-events` | Floods, wildfires and other events that NASA follows in and around Peru |
 | `GET /v1/airports`, `GET /v1/stations` | Last measurement of each airport, and SENAMHI's stations |
 | `GET /v1/history` | Daily summary around a point, past days and forecast |
-| `GET /v1/days` | The days each layer can be shown of; `/{day}` gives the weather of that day in every cell |
+| `GET /v1/days` | The days each layer can be shown of; `/{day}` gives the weather of that day in every cell, and `/{day}/week` the rain of its seven days |
 | `GET /v1/forecast/{field}` | `temperature`, `precipitation` or `wind` of the last forecast over the whole country |
 | `GET /v1/downloads` | The datasets; `/{dataset}` gives one in a file |
 | `GET /v1/layers` | The map layers, with their tiles and the colors of each agency |
@@ -71,7 +73,8 @@ is no bulletin for that day, and an empty list says nothing about the hazard.
 ## Downloads
 
 `format` is `csv`, `geojson` or `geoparquet`. `start` and `end` are days in Peru, both
-included; without them it is today. Without a zone it is the whole country.
+included; without them it is today. A zone is a `place`, a `box` or a `polygon`, whose corners go
+as `-80.6,-5.2;-80.1,-5.2;-80.3,-4.8`. Without one it is the whole country.
 
 ```sh
 curl -o piura.csv 'http://127.0.0.1:3100/v1/downloads/cells?place=20&format=csv'

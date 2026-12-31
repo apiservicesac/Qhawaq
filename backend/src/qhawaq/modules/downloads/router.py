@@ -52,6 +52,9 @@ class DownloadsController:
         end: Annotated[date | None, Query(description="Last day in Peru. The first one by default")] = None,
         place: Annotated[str | None, Query(max_length=6, description="Ubigeo")] = None,
         box: Annotated[str | None, Query(max_length=100, description="west,south,east,north")] = None,
+        polygon: Annotated[
+            str | None, Query(max_length=4000, description="Its corners, as longitude,latitude;longitude,latitude;…")
+        ] = None,
     ) -> FileResponse:
         """Areas come whole when they touch the zone. Without a zone, it is the whole country."""
         if dataset not in DATASETS:
@@ -60,7 +63,7 @@ class DownloadsController:
         first = start or PeruTime.today()
         longest = min(chosen.longest_days, LONGEST_GEOJSON_DAYS if file_format is FileFormat.GEOJSON else 366)
         period = Period.of(first, end or first, longest)
-        zone = await self.zones.optional(place, box)
+        zone = await self.zones.optional(place, box, polygon)
         file = await Ports.of(request.app).get(Exporter).export(chosen, period, zone, file_format)
         return FileResponse(
             file,

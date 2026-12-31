@@ -1,14 +1,17 @@
 from __future__ import annotations
 
 import csv
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from io import BytesIO, StringIO
 from pathlib import Path
 
 import pyarrow
 from pyarrow import parquet
 import pytest
+from shapely import Point
 
+from qhawaq.modules.satellite.natural_event import NaturalEvent
+from qhawaq.modules.satellite.repository import NaturalEventRepository
 from qhawaq.shared.peru_time import PeruTime
 
 from .public_api import PublicApi
@@ -59,6 +62,13 @@ class TestPublicApi:
             days = await api.get("/days")
             weather = await api.get(f"/days/{today}")
             empty = await api.get(f"/days/{today - timedelta(days=9)}")
+            dry = await api.get(f"/days/{today}/week")
+            for ahead in range(2):
+                name = f"cells/day={today + timedelta(days=ahead)}/cells.parquet"
+                await api.archive.save(
+                    name, pyarrow.table({"cell": [api.CELL], "precipitation_millimeters": [4.25 + ahead]})
+                )
+            week = await api.get(f"/days/{today}/week")
             before = await api.get("/forecast/wind")
             await api.save_forecast()
             wind = await api.get("/forecast/wind")
@@ -69,6 +79,8 @@ class TestPublicApi:
         assert len(weather.json()["cells"]) == 2
         assert weather.json()["precipitation_millimeters"] == [None, None]
         assert empty.json()["cells"] == []
+        assert (dry.json()["days"], dry.json()["cells"]) == (0, [])
+        assert (week.json()["days"], week.json()["precipitation_millimeters"]) == (2, [9.4])
         assert (before.status_code, before.json()["code"]) == (404, "no_forecast")
         found = temperature.json()
         assert found["source"]["agency"] == "NOAA"
@@ -77,12 +89,36 @@ class TestPublicApi:
         assert found["values"]["celsius"][0][0] == 20.1
         assert set(wind.json()["values"]) == {"east_meters_per_second", "north_meters_per_second"}
 
+    async def test_a_place_tells_what_happened_each_day(self, tmp_path: Path) -> None:
+        today = PeruTime.today()
+        async with PublicApi(tmp_path, today) as api:
+            await NaturalEventRepository().save(
+                [
+                    NaturalEvent("near", "Flood in Peru", "floods", "https://nasa", datetime.now(UTC), None, api.LIMA),
+                    NaturalEvent("far", "Fire", "wildfires", "https://nasa", datetime.now(UTC), None, Point(-71, -16)),
+                ]
+            )
+            timeline = (await api.get("/place/timeline", latitude=-12.05, longitude=-77.03)).json()
+            everywhere = (await api.get("/natural-events")).json()
+
+        days = timeline["days"]
+        assert [day["day"] for day in days] == [str(today - timedelta(days=ago)) for ago in range(6, -1, -1)]
+        assert all(day["events"] == [] for day in days[:-1])
+        events = {event["kind"]: event for event in days[-1]["events"]}
+        assert set(events) == {"river_flood", "earthquake", "natural_event"}
+        assert events["river_flood"]["level"] == 3
+        assert events["river_flood"]["source"]["agency"] == "SENAMHI"
+        assert events["earthquake"]["magnitude"] == 4.5
+        assert days[-1]["bulletins"] == ["river_flood"]
+        assert len(everywhere) == 2
+
     async def test_the_same_zone_downloads_in_every_format(self, tmp_path: Path) -> None:
         async with PublicApi(tmp_path, PeruTime.today()) as api:
             as_csv = await api.get("/downloads/cells", place="15")
             as_geojson = await api.get("/downloads/cells", place="15", format="geojson")
             as_geoparquet = await api.get("/downloads/cells", place="15", format="geoparquet")
             country = await api.get("/downloads/cells")
+            drawn = await api.get("/downloads/cells", polygon="-77.5,-12.5;-76.5,-12.5;-77,-11.5")
             floods = await api.get("/downloads/river_floods", format="geoparquet")
 
         rows = list(csv.DictReader(StringIO(as_csv.text)))
@@ -93,6 +129,7 @@ class TestPublicApi:
         assert table["cell"].to_pylist() == [api.CELL]
         assert b"geo" in (table.schema.metadata or {})
         assert len(country.text.splitlines()) == 3
+        assert drawn.text == as_csv.text
         assert parquet.read_table(BytesIO(floods.content))["level"].to_pylist() == [3]
 
     async def test_days_from_before_a_column_existed_still_download(self, tmp_path: Path) -> None:
@@ -113,6 +150,8 @@ class TestPublicApi:
             ("/earthquakes?place=15&box=-72,-14,-71,-13", 400, "invalid_zone"),
             ("/earthquakes?start=2026-12-30&end=2026-12-01", 400, "invalid_period"),
             ("/history?latitude=0&longitude=0", 404, "outside_peru"),
+            ("/downloads/cells?polygon=-77,-12;-76,-12", 400, "invalid_zone"),
+            ("/downloads/cells?polygon=-77,-12;-76,-11;-77,-11;-76,-12", 400, "invalid_zone"),
             ("/downloads/nope", 404, "unknown_dataset"),
             ("/downloads/gullies?start=2020-01-01&end=2020-01-02", 404, "nothing_to_download"),
             ("/downloads/cells?format=geojson&start=2026-01-01&end=2026-12-01", 400, "invalid_period"),

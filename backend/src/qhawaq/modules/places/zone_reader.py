@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from shapely import box
+from shapely import Polygon, box
 from shapely.geometry.base import BaseGeometry
 
 from .errors import InvalidZoneError
@@ -8,7 +8,7 @@ from .repository import PlaceRepository
 
 
 class ZoneReader:
-    """Turns what a request says of its zone, the code of a place or a box, into its shape."""
+    """Turns what a request says of its zone, the code of a place, a box or a polygon, into its shape."""
 
     def __init__(self, places: PlaceRepository) -> None:
         self.places = places
@@ -19,12 +19,31 @@ class ZoneReader:
             raise InvalidZoneError("Give a zone, as place=0801 or as box=-72.5,-14,-71.5,-13")
         return zone
 
-    async def optional(self, place: str | None, bounds: str | None) -> BaseGeometry | None:
-        if place and bounds:
-            raise InvalidZoneError("Give a place or a box, not both")
+    async def optional(self, place: str | None, bounds: str | None, corners: str | None = None) -> BaseGeometry | None:
+        if sum(1 for zone in (place, bounds, corners) if zone) > 1:
+            raise InvalidZoneError("Give a place, a box or a polygon, only one of them")
         if place:
             return (await self.places.get(place)).area
+        if corners:
+            return self.polygon_of(corners)
         return self.box_of(bounds) if bounds else None
+
+    def polygon_of(self, corners: str) -> BaseGeometry:
+        try:
+            points = [(float(longitude), float(latitude)) for longitude, latitude in map(self.pair, corners.split(";"))]
+        except ValueError as error:
+            raise InvalidZoneError("A polygon is longitude,latitude;longitude,latitude;…") from error
+        if len(points) < 3 or not all(-180 <= east <= 180 and -90 <= north <= 90 for east, north in points):
+            raise InvalidZoneError("A polygon has three corners or more, all of them on Earth")
+        polygon = Polygon(points)
+        if not polygon.is_valid or not polygon.area:
+            raise InvalidZoneError("The sides of a polygon do not cross")
+        return polygon
+
+    @staticmethod
+    def pair(corner: str) -> tuple[str, str]:
+        longitude, latitude = corner.split(",")
+        return longitude, latitude
 
     def box_of(self, bounds: str) -> BaseGeometry:
         try:

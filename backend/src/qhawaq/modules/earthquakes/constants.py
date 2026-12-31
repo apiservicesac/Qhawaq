@@ -20,3 +20,4 @@ IGP_COLUMNS = {
     "intensity": "int_",
 }
 USGS_COLUMNS = {"code": "id", "occurred_milliseconds": "time", "magnitude": "mag"}
+LONGEST_SEARCH_DAYS = 366

@@ -56,7 +56,8 @@ Days are Peru's. Cells are H3 at resolution 5, about 250 square kilometers. Temp
 moved from the altitude of the model's terrain to the mean altitude of the cell, at 6.5
 degrees a kilometer. The daily rain adds the eight steps from 22:00 to 22:00. An empty value
 means there is no data, and a level of 0 that the agency gives none there. Cells cover land
-only: an earthquake under the sea is in `earthquakes` and not in `cells`.
+only, so each one also counts the earthquakes within 100 kilometers and tells the magnitude
+and distance of the strongest within 300, wherever it was, under the sea too.
 
 ```sql
 SELECT * FROM 'cells/*/*.parquet' WHERE day = '2026-12-31' AND cell = '858e62c3fffffff';

@@ -149,10 +149,11 @@ class TestDailySummary:
         await parsing.stop()
 
         query = f"""
-            SELECT cell, river_flood_level, gully_level, earthquakes, largest_magnitude
+            SELECT cell, river_flood_level, gully_level, earthquakes,
+                   earthquakes_within_100_kilometers, strongest_earthquake_magnitude
             FROM '{tmp_path}/cells/*/*.parquet' WHERE day = '{today}' ORDER BY earthquakes DESC
         """
         assert ArchiveQuery.rows(query) == [
-            (ArchivedPeru.LIMA_CELL, 3, None, 2, 5.2),
-            (ArchivedPeru.CUSCO_CELL, 0, None, 0, None),
+            (ArchivedPeru.LIMA_CELL, 3, None, 2, 2, 5.2),
+            (ArchivedPeru.CUSCO_CELL, 0, None, 0, 0, None),
         ]

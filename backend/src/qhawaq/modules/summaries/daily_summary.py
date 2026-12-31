@@ -1,9 +1,7 @@
 from __future__ import annotations
 
-from collections import defaultdict
 from datetime import date, timedelta
 
-import h3
 import pyarrow
 
 from qhawaq.modules.archive.table_archive import TableArchive
@@ -13,10 +11,10 @@ from qhawaq.modules.forecast.cell_forecast_archive import CellForecastArchive
 from qhawaq.modules.hazards.cell_level_archive import CellLevelArchive
 from qhawaq.modules.hazards.hazard_kind import HazardKind
 from qhawaq.modules.places.cell_repository import CellRepository
-from qhawaq.modules.places.constants import CELL_RESOLUTION
 from qhawaq.shared.peru_time import PeruTime
 
 from .constants import DAYS_AHEAD, DAYS_BEFORE
+from .earthquake_summary import EarthquakeSummary
 
 
 class DailySummary:
@@ -68,18 +66,10 @@ class DailySummary:
         }
 
     async def earthquake_columns(self, day: date, cells: list[str]) -> dict[str, pyarrow.Array]:
-        magnitudes: defaultdict[str, list[float]] = defaultdict(list)
-        for earthquake in await self.earthquakes.of_day(day):
-            if earthquake.agency == SeismicAgency.IGP:
-                epicenter = earthquake.location.centroid
-                cell = h3.latlng_to_cell(epicenter.y, epicenter.x, CELL_RESOLUTION)
-                magnitudes[cell].append(earthquake.magnitude or 0)
-        has_happened = day <= PeruTime.today()
-        return {
-            "earthquakes": pyarrow.array(
-                [len(magnitudes[cell]) if has_happened else None for cell in cells], pyarrow.int16()
-            ),
-            "largest_magnitude": pyarrow.array(
-                [max(magnitudes[cell], default=None) for cell in cells], pyarrow.float64()
-            ),
-        }
+        earthquakes = [
+            earthquake for earthquake in await self.earthquakes.of_day(day) if earthquake.agency == SeismicAgency.IGP
+        ]
+        columns = EarthquakeSummary(earthquakes, cells).columns()
+        if day <= PeruTime.today():
+            return columns
+        return {name: pyarrow.nulls(len(cells), column.type) for name, column in columns.items()}

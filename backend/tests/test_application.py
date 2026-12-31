@@ -44,6 +44,7 @@ class TestApplication:
                     "usgs_earthquakes",
                     "noaa_gfs",
                     "noaa_metar",
+                    "nasa_eonet",
                 ),
                 "waiting",
             )

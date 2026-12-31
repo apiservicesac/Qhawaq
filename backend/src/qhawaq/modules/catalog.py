@@ -14,6 +14,7 @@ from .layers.module import LayersModule
 from .lookup.module import LookupModule
 from .observations.module import ObservationsModule
 from .places.module import PlacesModule
+from .satellite.module import SatelliteModule
 from .sources.module import SourcesModule
 from .summaries.module import SummariesModule
 from .tiles.module import TilesModule
@@ -33,6 +34,7 @@ class ModuleCatalog:
             EarthquakesModule(),
             ForecastModule(),
             ObservationsModule(),
+            SatelliteModule(),
             SummariesModule(),
             LayersModule(),
             TilesModule(),

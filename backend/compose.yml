@@ -25,51 +25,18 @@ services:
       database:
         condition: service_healthy
     volumes:
-      - ./deploy/config.development.toml:/etc/qhawaq/config.toml:ro
+      - ./config.development.toml:/etc/qhawaq/config.toml:ro
       - data:/var/lib/qhawaq
     ports:
       - "127.0.0.1:3100:3000"
-
-  backup:
-    restart: unless-stopped
-    image: postgis/postgis:18-3.7
-    user: "10001"
-    entrypoint: ["sh", "/deploy/backup.sh"]
-    depends_on:
-      api:
-        condition: service_healthy
-    environment:
-      PGHOST: database
-      PGUSER: qhawaq
-      PGPASSWORD: qhawaq
-      PGDATABASE: qhawaq
-      KEEP_DAYS: 7
-    volumes:
-      - ./deploy:/deploy:ro
-      - data:/var/lib/qhawaq
-
-  reader:
-    image: postgis/postgis:18-3.7
-    entrypoint: ["sh", "/deploy/create_reader.sh"]
-    depends_on:
-      api:
-        condition: service_healthy
-    environment:
-      PGHOST: database
-      PGUSER: qhawaq
-      PGPASSWORD: qhawaq
-      PGDATABASE: qhawaq
-      READER_PASSWORD: qhawaq_reader
-    volumes:
-      - ./deploy:/deploy:ro
 
   tiles:
     restart: unless-stopped
     image: ghcr.io/maplibre/martin:2.1.0
     command: ["--config", "/etc/martin.yaml"]
     depends_on:
-      reader:
-        condition: service_completed_successfully
+      api:
+        condition: service_healthy
     environment:
       DATABASE_URL: postgres://qhawaq_reader:qhawaq_reader@database:5432/qhawaq
     volumes:
@@ -88,8 +55,8 @@ services:
     restart: unless-stopped
     image: docker.osgeo.org/geoserver:3.0.3
     depends_on:
-      reader:
-        condition: service_completed_successfully
+      api:
+        condition: service_healthy
     environment:
       GEOSERVER_ADMIN_USER: admin
       GEOSERVER_ADMIN_PASSWORD: local-development-only
@@ -109,7 +76,7 @@ services:
       geoserver:
         condition: service_healthy
     volumes:
-      - ./deploy/config.development.toml:/etc/qhawaq/config.toml:ro
+      - ./config.development.toml:/etc/qhawaq/config.toml:ro
 
 volumes:
   database:

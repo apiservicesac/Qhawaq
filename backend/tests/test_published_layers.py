@@ -14,6 +14,7 @@ from qhawaq.modules.geoserver.geoserver_service import GeoserverService
 from qhawaq.modules.geoserver.layer_publisher import LayerPublisher
 from qhawaq.modules.geoserver.layer_style import LayerStyle
 from qhawaq.modules.layers.constants import LAYERS
+from qhawaq.modules.layers.published_reader import PublishedReader
 from qhawaq.modules.sources.repository import CollectionRunRepository
 from qhawaq.shared.peru_time import PeruTime
 
@@ -34,6 +35,16 @@ class TestPublishedLayers:
                 columns = ", ".join(filter(None, (str(key), layer.column, layer.moment)))
                 await api.database.fetch_value(f"SELECT count(*) FROM (SELECT {columns} FROM published.{layer.name})")
         assert [layer["name"] for layer in answer.json()] == [layer.name for layer in LAYERS]
+
+    async def test_the_reader_sees_the_layers_and_not_the_tables(self, tmp_path: Path) -> None:
+        async with PublicApi(tmp_path, PeruTime.today()) as api:
+            reader = PublishedReader()
+            await reader.prepare("it's a password")
+            await reader.prepare("another one")
+            allowed = "SELECT has_table_privilege('qhawaq_reader', '{}', '{}')"
+            assert await api.database.fetch_value(allowed.format("published.earthquakes", "SELECT")) is True
+            assert await api.database.fetch_value(allowed.format("published.earthquakes", "INSERT")) is False
+            assert await api.database.fetch_value(allowed.format("public.earthquakes", "SELECT")) is False
 
     async def test_the_nearest_bulletin_from_today_on_is_the_published_one(self, tmp_path: Path) -> None:
         async with PublicApi(tmp_path, PeruTime.today()) as api:

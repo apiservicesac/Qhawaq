@@ -137,3 +137,18 @@ LAYERS = (
         tile_layer="stations",
     ),
 )
+
+READER_STATEMENTS = (
+    """
+    DO $$ BEGIN
+        IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'qhawaq_reader') THEN
+            CREATE ROLE qhawaq_reader;
+        END IF;
+    END $$
+    """,
+    "ALTER ROLE qhawaq_reader WITH LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE",
+    "ALTER ROLE qhawaq_reader SET default_transaction_read_only = on",
+    "ALTER ROLE qhawaq_reader SET statement_timeout = '30s'",
+    "GRANT USAGE ON SCHEMA published TO qhawaq_reader",
+    "GRANT SELECT ON ALL TABLES IN SCHEMA published TO qhawaq_reader",
+)

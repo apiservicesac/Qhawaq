@@ -18,6 +18,9 @@ origins = ["*"]
 [access]
 queries_per_minute = 600   # the browser tests open many pages in a row
 
+[layers]
+reader_password = "qhawaq_reader"   # of the user of Martin and GeoServer, who only reads
+
 [geoserver]
 address = "http://geoserver:8080/geoserver"
 password = "local-development-only"

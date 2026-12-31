@@ -1,4 +1,4 @@
-.PHONY: install start start-gis stop backup check-backup database lint format format-check typecheck test check
+.PHONY: install start start-gis stop database lint format format-check typecheck test check
 
 install:
 	uv sync
@@ -12,12 +12,6 @@ start-gis:
 
 stop:
 	docker compose --profile gis down
-
-backup:
-	docker compose run --rm backup once
-
-check-backup:
-	docker compose run --rm --entrypoint sh backup /deploy/check_backup.sh
 
 database:
 	docker compose up --wait database

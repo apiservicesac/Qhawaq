@@ -30,6 +30,9 @@ assistant_queries_per_minute = 300
 [network]
 client_address_header = ""   # "cf-connecting-ip" only behind Cloudflare
 
+[layers]
+reader_password = "CHANGE_ME"   # of the user of Martin and GeoServer, who only reads
+
 [geoserver]            # only to run `qhawaq publish-layers`
 address = "http://geoserver:8080/geoserver"
 user = "admin"

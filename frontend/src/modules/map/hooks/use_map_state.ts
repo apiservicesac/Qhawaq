@@ -11,9 +11,13 @@ export function useMapState() {
     ...state,
     isPast:    state.start < now,
     showLayer: (layer: BaseLayer) => update({ layer, hour: null }),
-    showOverlay: (overlay: Overlay, shown: boolean) => update({
-      overlays: writeOverlays(shown ? [...state.overlays, overlay] : state.overlays.filter(other => other !== overlay)),
-      ...(!shown && state.panel === overlay ? { panel: null } : {}),
+    showOverlay: (overlay: Overlay, shown: boolean) => update(current => {
+      const { overlays, panel } = readMapParams(current, now)
+      const others = overlays.filter(other => other !== overlay)
+      return {
+        overlays: writeOverlays(shown ? [...others, overlay] : others),
+        ...(!shown && panel === overlay ? { panel: null } : {}),
+      }
     }),
     startOn: (day: string) => update({
       start: day === now ? null : day, day: null, hour: null,

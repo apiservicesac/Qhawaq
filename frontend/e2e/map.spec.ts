@@ -6,6 +6,7 @@ test('changes the layer, the day and the overlays, and keeps them in the address
   await expect(page.getByRole('region', { name: 'Quebradas, nivel de hoy' })).toBeVisible()
 
   await page.getByRole('radio', { name: 'Crecidas de ríos' }).click()
+  await expect(page.getByRole('region', { name: 'Crecidas de ríos, nivel de hoy' })).toBeVisible()
   const day = page.getByRole('slider', { name: 'Día' })
   await day.press('ArrowRight')
   await expect(day).toHaveAttribute('aria-valuetext', 'jueves 31 dic')
@@ -82,4 +83,17 @@ test('draws a zone and downloads its data', async ({ page }) => {
 test('colors the country with the temperature', async ({ page }) => {
   await page.goto('/?layer=temperature&overlays=none')
   await expect.poll(() => mapColorStrength(page)).toBeGreaterThan(50)
+})
+
+test('keeps every change when they come one right after the other', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('switch', { name: 'Sismos' })).toBeVisible()
+  await page.evaluate(async () => {
+    const controls = document.querySelectorAll<HTMLElement>('input[value="river_flood"], [role=switch]')
+    for (const control of [...controls].slice(0, 3)) {
+      control.click()
+      await new Promise(resolve => setTimeout(resolve))
+    }
+  })
+  await expect(page).toHaveURL(/layer=river_flood&overlays=clouds$/)
 })

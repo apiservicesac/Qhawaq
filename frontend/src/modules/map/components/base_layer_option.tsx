@@ -9,7 +9,7 @@ export default function BaseLayerOption({ layer }: { layer: BaseLayer }) {
   const { layer: shown, showLayer } = useMapState()
   return (
     <label className="group relative block text-ui-note font-medium leading-tight text-subtle-foreground has-checked:font-semibold has-checked:text-primary shell:text-ui-meta">
-      <input type="radio" name="layer" checked={layer === shown} onChange={() => showLayer(layer)} className="absolute inset-0 z-10 size-full cursor-pointer opacity-0" />
+      <input type="radio" name="layer" value={layer} checked={layer === shown} onChange={() => showLayer(layer)} className="absolute inset-0 z-10 size-full cursor-pointer opacity-0" />
       <span className="relative mb-1.5 block h-15 overflow-hidden rounded-md bg-sea outline outline-border group-hover:outline-2 group-hover:outline-input group-has-checked:outline-3 group-has-checked:outline-offset-2 group-has-checked:outline-primary group-has-focus-visible:outline-focus shell:h-19">
         <Slot name={thumbnailSlot(layer)} />
       </span>

@@ -1,7 +1,11 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from datetime import datetime
+from datetime import date, datetime
+
+from tortoise.queryset import QuerySet
+
+from qhawaq.shared.peru_time import PeruTime
 
 from .models import AirportObservationModel, WeatherStationModel
 
@@ -32,3 +36,16 @@ class ObservationRepository:
                 "district",
             ),
         )
+
+    async def airport_days(self) -> list[date]:
+        return PeruTime.days_of(await AirportObservationModel.all().values_list("observed_at", flat=True))
+
+    async def airports_of_day(self, day: date) -> list[AirportObservationModel]:
+        return await self.airports_on(day).order_by("observed_at", "airport")
+
+    async def delete_airport_day(self, day: date) -> None:
+        await self.airports_on(day).delete()
+
+    def airports_on(self, day: date) -> QuerySet[AirportObservationModel]:
+        start, end = PeruTime.range_of(day)
+        return AirportObservationModel.filter(observed_at__gte=start, observed_at__lt=end)

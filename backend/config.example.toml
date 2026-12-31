@@ -25,6 +25,7 @@ directory = "/var/lib/qhawaq"
 [access]
 queries_per_minute = 60
 downloads_per_minute = 10
+assistant_queries_per_minute = 300
 
 [network]
 client_address_header = ""   # "cf-connecting-ip" only behind Cloudflare

@@ -21,6 +21,10 @@ class RequestQuota:
     async def count_download(cls, request: Request) -> None:
         cls.admit(request, "downloads", cls.settings(request).downloads_per_minute)
 
+    @classmethod
+    def count_assistant_query(cls, request: Request) -> None:
+        cls.admit(request, "assistant queries", cls.settings(request).assistant_queries_per_minute)
+
     @staticmethod
     def settings(request: Request) -> AccessConfig:
         config: Config = request.app.state.config

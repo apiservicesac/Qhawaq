@@ -10,7 +10,6 @@ from qhawaq.shared.peru_time import PeruTime
 from .bulletin_archive import BulletinArchive
 from .bulletin_reader import BulletinReader
 from .constants import FULL_DOWNLOAD_EVERY
-from .hazard_coverage import HazardCoverage
 from .hazard_layer import HazardLayer
 from .models import HazardBulletinModel
 from .repository import HazardRepository
@@ -26,13 +25,11 @@ class BulletinCollector:
         parsing: ParsingProcess,
         hazards: HazardRepository,
         archive: BulletinArchive,
-        coverage: HazardCoverage,
     ) -> None:
         self.service = service
         self.parsing = parsing
         self.hazards = hazards
         self.archive = archive
-        self.coverage = coverage
 
     async def collect(self, layer: HazardLayer) -> Collection:
         reader = BulletinReader(layer)
@@ -43,7 +40,6 @@ class BulletinCollector:
         bulletin = await self.parsing.run(reader.read, await self.service.read(layer.layer))
         await self.archive.save(bulletin)
         await self.hazards.save(bulletin)
-        await self.coverage.measure_pending()
         return Collection(len(bulletin.zones), PeruTime.start_of(bulletin.valid_on))
 
     def still_holds(self, latest: HazardBulletinModel, signature: str) -> bool:

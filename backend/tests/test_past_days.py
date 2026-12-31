@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import UTC, date, datetime
 from pathlib import Path
-from typing import ClassVar
+from typing import Any, ClassVar
 
 import h3
 import httpx2
@@ -17,6 +17,7 @@ from qhawaq.modules.forecast.constants import PAST_DAY_HOURS
 from qhawaq.modules.forecast.gfs_service import GfsService
 from qhawaq.modules.hazards.bulletin_archive import BulletinArchive
 from qhawaq.modules.hazards.cell_level_archive import CellLevelArchive
+from qhawaq.modules.hazards.hazard_coverage import HazardCoverage
 from qhawaq.modules.hazards.models import HazardBulletinModel
 from qhawaq.modules.hazards.past_warning_source import PastWarningSource
 from qhawaq.modules.hazards.repository import HazardRepository
@@ -64,6 +65,23 @@ class PastWarnings:
         }
 
 
+class PendingCoverage(HazardCoverage):
+    """Another bulletin arrives while the first one is measured."""
+
+    def __init__(self) -> None:
+        self.pending = ["past", "today"]
+        self.measured: list[object] = []
+
+    async def newest_pending(self) -> list[dict[str, Any]]:
+        return [{"id": name} for name in self.pending[-1:]]
+
+    async def measure(self, identifier: object) -> None:
+        self.pending.remove(str(identifier))
+        if not self.measured:
+            self.pending.append("just arrived")
+        self.measured.append(identifier)
+
+
 class FailedSource(PastSource):
     name = "failed"
 
@@ -77,6 +95,11 @@ class TestPastDays:
         parts = period.parts(31)
         assert [day for part in parts for day in part.days()] == period.days()
         assert parts[-1] == Period(date(2026, 3, 4), date(2026, 3, 5))
+
+    async def test_a_new_bulletin_is_measured_before_the_past_ones(self) -> None:
+        coverage = PendingCoverage()
+        await coverage.measure_pending()
+        assert coverage.measured == ["today", "just arrived", "past"]
 
     async def test_each_day_gets_the_warnings_that_were_in_force(self, tmp_path: Path) -> None:
         server = AgencyServer(PastWarnings().answer)

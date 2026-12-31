@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import Any
+
 from qhawaq.shared.spatial_query import SpatialQuery
 
 
@@ -8,17 +10,21 @@ class HazardCoverage:
     so it is done once for each bulletin and not each time somebody asks."""
 
     async def measure_pending(self) -> None:
+        """The newest first, looking again after each one: a year of past bulletins takes hours, and
+        the ones of today cannot wait for them."""
+        while pending := await self.newest_pending():
+            await self.measure(pending[0]["id"])
+
+    async def newest_pending(self) -> list[dict[str, Any]]:
         """Bulletins that arrive before the districts and their areas wait for them."""
-        pending = await SpatialQuery.rows(
+        return await SpatialQuery.rows(
             """
             SELECT id FROM hazard_bulletins
             WHERE measured_at IS NULL
               AND EXISTS (SELECT FROM places WHERE level = 'district' AND square_kilometers IS NOT NULL)
-            ORDER BY collected_at
+            ORDER BY collected_at DESC LIMIT 1
             """
         )
-        for bulletin in pending:
-            await self.measure(bulletin["id"])
 
     async def measure(self, identifier: object) -> None:
         await SpatialQuery.rows(

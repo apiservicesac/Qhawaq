@@ -13,7 +13,6 @@ from qhawaq.modules.hazards.bulletin_archive import BulletinArchive
 from qhawaq.modules.hazards.bulletin_collector import BulletinCollector
 from qhawaq.modules.hazards.bulletin_reader import BulletinReader
 from qhawaq.modules.hazards.constants import GULLY_LAYER, WEATHER_WARNING_LAYER
-from qhawaq.modules.hazards.hazard_coverage import HazardCoverage
 from qhawaq.modules.hazards.hazard_level import HazardLevel
 from qhawaq.modules.hazards.repository import HazardRepository
 from qhawaq.modules.sources.errors import SourceDataError
@@ -53,7 +52,7 @@ class TestHazardBulletins:
             parsing = ParsingProcess()
             service = SenamhiMapService(server.downloader())
             archive = BulletinArchive(TableArchive(ArchiveStorage(tmp_path)))
-            collector = BulletinCollector(service, parsing, HazardRepository(), archive, HazardCoverage())
+            collector = BulletinCollector(service, parsing, HazardRepository(), archive)
 
             first = await collector.collect(GULLY_LAYER)
             assert (first.records, len(server.requests)) == (1, 2)

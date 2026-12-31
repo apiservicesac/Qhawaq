@@ -46,7 +46,6 @@ class HazardsModule(Module):
             ports.get(ParsingProcess),
             HazardRepository(),
             BulletinArchive(ports.get(TableArchive)),
-            HazardCoverage(),
         )
         ports.get(SourceCatalog).register(
             WeatherWarningSource(bulletins),

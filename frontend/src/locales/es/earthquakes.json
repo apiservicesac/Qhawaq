@@ -1,0 +1,24 @@
+{
+  "title": "Sismos",
+  "close": "Cerrar los sismos",
+  "read_at": "{{agency}}, leído a las {{hour}}",
+  "period": "Periodo",
+  "periods": {
+    "7": "7 días",
+    "30": "30 días",
+    "365": "1 año"
+  },
+  "least_magnitude": "Magnitud mínima",
+  "count_one": "{{count}} sismo",
+  "count_many": "{{count}} sismos",
+  "count_other": "{{count}} sismos",
+  "newest_first": "Más recientes primero",
+  "none": "Sin sismos",
+  "none_hint": "Baje la magnitud mínima o elija un periodo más largo.",
+  "no_magnitude": "Sismo sin magnitud",
+  "magnitude": "Magnitud {{magnitude}}",
+  "moment": "{{day}}, {{hour}}",
+  "depth": "{{kilometers}} km de profundidad",
+  "intensity": "Intensidad {{intensity}}",
+  "moment_and_depth": "{{moment}}. {{kilometers}} km de profundidad"
+}

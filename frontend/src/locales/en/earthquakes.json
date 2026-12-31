@@ -1,0 +1,24 @@
+{
+  "title": "Earthquakes",
+  "close": "Close the earthquakes",
+  "read_at": "{{agency}}, read at {{hour}}",
+  "period": "Period",
+  "periods": {
+    "7": "7 days",
+    "30": "30 days",
+    "365": "1 year"
+  },
+  "least_magnitude": "Minimum magnitude",
+  "count_one": "{{count}} earthquake",
+  "count_many": "{{count}} earthquakes",
+  "count_other": "{{count}} earthquakes",
+  "newest_first": "Newest first",
+  "none": "No earthquakes",
+  "none_hint": "Lower the minimum magnitude or choose a longer period.",
+  "no_magnitude": "Earthquake with no magnitude",
+  "magnitude": "Magnitude {{magnitude}}",
+  "moment": "{{day}}, {{hour}}",
+  "depth": "{{kilometers}} km deep",
+  "intensity": "Intensity {{intensity}}",
+  "moment_and_depth": "{{moment}}. {{kilometers}} km deep"
+}

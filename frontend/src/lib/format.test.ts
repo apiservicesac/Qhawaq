@@ -19,4 +19,10 @@ describe('createFormat', () => {
     expect(format.dayLong('2026-12-30')).toBe('Wednesday, Dec 30')
     expect(format.dayTitle('2026-12-30')).toBe('Wednesday, December 30')
   })
+
+  it('writes a little below zero without a sign, and distances in their unit', () => {
+    const format = createFormat('es')
+    expect([format.number(-0.3), format.number(-3)]).toEqual(['0', '-3'])
+    expect([500, 20_000, 78_340, 1_263_000].map(format.distance)).toEqual(['500 m', '20 km', '78.3 km', '1,263 km'])
+  })
 })

@@ -13,11 +13,18 @@ function partsOf(locale: string, day: string, options: Intl.DateTimeFormatOption
 }
 
 // Dates and numbers as each language writes them. English puts the month first.
+const KILOMETER = 1000
+const DECIMALS_UNDER_KILOMETERS = 100
+
 export function createFormat(language: Language) {
   const locale = LOCALES[language]
   const monthFirst = language === 'en'
   const dayAndMonth = ({ day, month }: DateParts) => monthFirst ? `${month} ${day}` : `${day} ${month}`
   const withWeekday = (parts: DateParts) => `${parts.weekday}${monthFirst ? ',' : ''} ${dayAndMonth(parts)}`
+
+  const number = (value: number, decimals = 0) => new Intl.NumberFormat(locale, {
+    minimumFractionDigits: decimals, maximumFractionDigits: decimals, signDisplay: 'negative',
+  }).format(value)
 
   return {
     weekday: (day: string) => partsOf(locale, day, { weekday: 'short' }).weekday.replace('.', ''),
@@ -39,9 +46,12 @@ export function createFormat(language: Language) {
     hour: (moment: Date | string) => new Intl.DateTimeFormat(locale, {
       timeZone: PERU_TIME_ZONE, hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
     }).format(new Date(moment)),
-    number: (value: number, decimals = 0) => new Intl.NumberFormat(locale, {
-      minimumFractionDigits: decimals, maximumFractionDigits: decimals,
-    }).format(value),
+    number,
+    distance: (meters: number) => {
+      if (meters < KILOMETER) return `${number(meters)} m`
+      const kilometers = meters / KILOMETER
+      return `${number(kilometers, kilometers < DECIMALS_UNDER_KILOMETERS && !Number.isInteger(kilometers) ? 1 : 0)} km`
+    },
   }
 }
 

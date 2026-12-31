@@ -9,8 +9,8 @@ value carries its source, its date and a link to the original.
 
 ## Status
 
-Under construction. The backend collects its ten sources on its own and reports how
-each one is doing at `/v1/sources`. History and calculations come next.
+Under construction. The backend collects its sources on its own, reports how each one
+is doing at `/v1/sources` and keeps their history in Parquet. The public API comes next.
 
 ## Run it
 

@@ -9,6 +9,8 @@ The API and the data collection, built as modules of
 | `make start` | Build and start the database and the API |
 | `make stop` | Stop them and keep the data |
 | `make test` | Run the tests against PostGIS |
+| `make backup` | Copy the database now |
+| `make check-backup` | Restore the last copy into a temporary database and count its rows |
 | `make check` | Lint, format, types and tests |
 
 The API answers on `http://127.0.0.1:3100`, with its documentation at `/docs`.
@@ -18,6 +20,7 @@ The API answers on `http://127.0.0.1:3100`, with its documentation at `/docs`.
 | Source | Every | What it brings |
 |---|---|---|
 | `ign_boundaries` | year | Departments, provinces and districts, with their altitude and H3 cell |
+| `terrain_cells` | year | Mean altitude of each H3 cell of Peru |
 | `senamhi_river_floods` | 3 hours | River floods, seven days |
 | `senamhi_gullies` | 3 hours | Gully activation |
 | `senamhi_wildfires` | 3 hours | Wildfire weather index |
@@ -33,6 +36,34 @@ minute, then after two, four and so on up to its own interval, and the rest carr
 `GET /v1/sources` tells the state of each.
 
 To add a source, extend `Source` in its module and register it in the `SourceCatalog`.
+
+## Archive
+
+The database holds what is in force. Everything collected stays in the folder set as
+`[archive] directory`, a local folder that any tool can read:
+
+| Folder | One file for each | Contents |
+|---|---|---|
+| `cells/day=` | day | Temperature, rain, wind, hazard levels and earthquakes of every H3 cell |
+| `hazards/kind=/day=` | bulletin | Zones as SENAMHI drew them, in GeoParquet |
+| `hazard_cells/kind=/day=` | bulletin | Highest level that touches each cell |
+| `forecasts` | run | The GFS over Peru, in Zarr |
+| `forecast_cells/model=/issued_on=` | run | Daily forecast of each cell |
+| `earthquakes/day=`, `airport_observations/day=` | day | Rows of that day, in GeoParquet |
+| `backups` | day | Copies of the database, kept a week |
+
+Days are Peru's. Cells are H3 at resolution 5, about 250 square kilometers. Temperatures are
+moved from the altitude of the model's terrain to the mean altitude of the cell, at 6.5
+degrees a kilometer. The daily rain adds the eight steps from 22:00 to 22:00. An empty value
+means there is no data, and a level of 0 that the agency gives none there. Cells cover land
+only: an earthquake under the sea is in `earthquakes` and not in `cells`.
+
+```sql
+SELECT * FROM 'cells/*/*.parquet' WHERE day = '2026-12-31' AND cell = '858e62c3fffffff';
+```
+
+The archive and the backups share the disk of the server: copy that folder to another
+machine if you cannot afford to lose them.
 
 ## Configuration
 

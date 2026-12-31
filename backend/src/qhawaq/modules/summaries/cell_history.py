@@ -27,6 +27,10 @@ class CellHistory:
                 found.extend({"day": day, **row} for row in inside.to_pylist())
         return found
 
+    def first_day(self) -> date | None:
+        names = self.storage.names("cells/day=*/cells.parquet")
+        return date.fromisoformat(names[0].split("=")[1].split("/")[0]) if names else None
+
     @staticmethod
     def file_of(day: date) -> str:
         return f"cells/day={day}/cells.parquet"

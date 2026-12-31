@@ -11,6 +11,7 @@ dependencies = [
     "eccodeslib>=2.50",
     "h3>=4.5",
     "httpx2>=2.18",
+    "mcp>=2.4.1",
     "numpy>=2.6",
     "pmtiles>=3.8.2",
     "pyarrow>=27",

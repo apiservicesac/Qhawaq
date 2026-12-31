@@ -4,6 +4,7 @@ from dooservice_kernel.registry import Module
 
 from .access.module import AccessModule
 from .archive.module import ArchiveModule
+from .assistant.module import AssistantModule
 from .downloads.module import DownloadsModule
 from .earthquakes.module import EarthquakesModule
 from .forecast.module import ForecastModule
@@ -38,4 +39,5 @@ class ModuleCatalog:
             GeoserverModule(),
             LookupModule(),
             DownloadsModule(),
+            AssistantModule(),
         ]

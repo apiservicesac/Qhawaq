@@ -30,6 +30,24 @@ services:
     ports:
       - "127.0.0.1:3100:3000"
 
+  backup:
+    restart: unless-stopped
+    image: postgis/postgis:18-3.7
+    user: "10001"
+    entrypoint: ["sh", "/deploy/backup.sh"]
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      PGHOST: database
+      PGUSER: qhawaq
+      PGPASSWORD: qhawaq
+      PGDATABASE: qhawaq
+      KEEP_DAYS: 7
+    volumes:
+      - ./deploy:/deploy:ro
+      - data:/var/lib/qhawaq
+
 volumes:
   database:
   data:

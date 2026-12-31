@@ -15,6 +15,7 @@ parameter and field is at `/docs` and `/openapi.json`.
 | `GET /v1/airports`, `GET /v1/stations` | Last measurement of each airport, and SENAMHI's stations |
 | `GET /v1/history` | Daily summary around a point, past days and forecast |
 | `GET /v1/downloads` | The datasets; `/{dataset}` gives one in a file |
+| `GET /v1/layers` | The map layers, with their tiles and the colors of each agency |
 | `GET /v1/sources` | Each source, when it was last read and whether it is late |
 
 ## A point
@@ -86,6 +87,54 @@ console.log(cells.features.length, cells.features[0].properties);
 
 `cells` and points take up to 366 days in one file, hazard areas up to 31, and GeoJSON never
 more than 31. In a CSV, `latitude` and `longitude` are a point inside each shape.
+
+## Map tiles
+
+Vector tiles answer at `http://127.0.0.1:3101/tiles/{source}/{z}/{x}/{y}`. `GET /v1/layers` says the
+source of each layer, the name it has inside the tile and the colors its agency uses.
+
+```js
+import { Map } from "maplibre-gl";
+
+const map = new Map({
+  container: "map",
+  center: [-75, -9.3],
+  zoom: 5,
+  style: { version: 8, sources: {}, layers: [] },
+});
+map.on("load", async () => {
+  const layers = await (await fetch("http://127.0.0.1:3100/v1/layers")).json();
+  const floods = layers.find((layer) => layer.name === "river_floods");
+  const [source, query] = floods.tiles.split("?");
+  map.addSource("floods", { type: "vector", tiles: [`http://127.0.0.1:3101/tiles/${source}/{z}/{x}/{y}?${query}`] });
+  map.addLayer({
+    id: "floods",
+    type: "fill",
+    source: "floods",
+    "source-layer": floods.tile_layer,
+    paint: {
+      "fill-color": ["match", ["get", floods.column], ...floods.legend.flatMap(({ minimum, color }) => [minimum, color]), "#aaaaaa"],
+      "fill-opacity": 0.7,
+    },
+  });
+});
+```
+
+Hazards take `day` too, as in `hazards/5/9/16?kind=river_flood&day=2027-01-02`; without it they
+are today's. `relief` is a `raster-dem` source with `encoding: "terrarium"` and tiles of 256 pixels.
+
+## QGIS and other desktop programs
+
+With GeoServer running, add these addresses in QGIS:
+
+| Connection | Address |
+|---|---|
+| WMS | `http://127.0.0.1:3102/geoserver/qhawaq/wms` |
+| WFS | `http://127.0.0.1:3102/geoserver/qhawaq/ows`, version 2.0 |
+| Vector tiles | `http://127.0.0.1:3101/tiles/hazards/{z}/{x}/{y}?kind=river_flood` |
+
+WMS draws with the colors of each agency. Hazards take `time`, a day in force, and show today's
+without it; earthquakes take a period, such as `2026-12-01/2026-12-31`.
 
 ## Reading the values
 

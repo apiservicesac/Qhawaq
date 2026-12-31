@@ -10,8 +10,8 @@ value carries its source, its date and a link to the original.
 ## Status
 
 Under construction. The backend collects its sources on its own, keeps their history in
-Parquet and serves everything through its [API](docs/api.md). It is not on the internet yet;
-vector tiles and the web map come next.
+Parquet and serves everything through its [API](docs/api.md), as vector tiles and, for
+programs such as QGIS, as WMS and WFS. It is not on the internet yet; the web map comes later.
 
 ## Run it
 

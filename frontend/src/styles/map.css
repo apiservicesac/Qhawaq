@@ -1,0 +1,18 @@
+@import "maplibre-gl/dist/maplibre-gl.css" layer(components);
+
+/* What MapLibre draws by itself: its message about two fingers and its popups. */
+.maplibregl-map {
+  font: inherit;
+}
+
+.maplibregl-popup-content {
+  padding: 0;
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius-lg);
+  background: hsl(var(--card));
+  box-shadow: var(--shadow-overlay);
+}
+
+.maplibregl-popup-tip {
+  display: none;
+}

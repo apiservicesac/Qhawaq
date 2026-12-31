@@ -1,0 +1,14 @@
+packages:
+  - '.'
+
+# A version published in the last three days is not installed: time for a bad release to be noticed.
+minimumReleaseAge: 4320
+
+allowBuilds:
+  esbuild: true
+  sharp: true
+  workerd: true
+
+# The local server of wrangler brings an older one with open advisories.
+overrides:
+  ws: ^8.23.4

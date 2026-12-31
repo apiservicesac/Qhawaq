@@ -1,0 +1,21 @@
+{
+  "navigation": "Main",
+  "home": "Qhawaq, home",
+  "sections": {
+    "map": "Map",
+    "downloads": "Downloads",
+    "sources": "Sources",
+    "developers": "For developers"
+  },
+  "change_language": "Switch to Spanish",
+  "use_light": "Light theme",
+  "use_dark": "Dark theme",
+  "search": "Search",
+  "open_menu": "Menu",
+  "close": "Close",
+  "language": "Language",
+  "theme": "Theme",
+  "light": "Light",
+  "dark": "Dark",
+  "emergency": "In an emergency follow SENAMHI, IGP and INDECI. Civil Defense 115, fire brigade 116."
+}

@@ -1,0 +1,21 @@
+{
+  "navigation": "Principal",
+  "home": "Qhawaq, inicio",
+  "sections": {
+    "map": "Mapa",
+    "downloads": "Descargas",
+    "sources": "Fuentes",
+    "developers": "Para programar"
+  },
+  "change_language": "Cambiar a inglés",
+  "use_light": "Tema claro",
+  "use_dark": "Tema oscuro",
+  "search": "Buscar",
+  "open_menu": "Menú",
+  "close": "Cerrar",
+  "language": "Idioma",
+  "theme": "Tema",
+  "light": "Claro",
+  "dark": "Oscuro",
+  "emergency": "En una emergencia siga al SENAMHI, al IGP y al INDECI. Defensa Civil 115, bomberos 116."
+}

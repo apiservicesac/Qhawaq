@@ -1,9 +1,8 @@
 from __future__ import annotations
 
-from collections.abc import Sequence
 from typing import Protocol
 
-from qhawaq.modules.places.terrain_tile import TerrainTile
+from shapely.geometry.base import BaseGeometry
 
 
 class TileSet(Protocol):
@@ -11,4 +10,4 @@ class TileSet(Protocol):
 
     file: str
 
-    async def build(self, tiles: Sequence[TerrainTile]) -> None: ...
+    async def build(self, country: BaseGeometry) -> None: ...

@@ -1,16 +1,18 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Sequence
 import gzip
 
 from pmtiles.tile import Compression, TileType
+from shapely.geometry.base import BaseGeometry
 
 from qhawaq.modules.archive.archive_storage import ArchiveStorage
+from qhawaq.modules.places.constants import TERRAIN_ZOOM
 from qhawaq.modules.places.terrain_tile import TerrainTile
 from qhawaq.shared.spatial_query import SpatialQuery
 
 from .constants import BOUNDARIES_FILE, BOUNDARY_ZOOMS
+from .tile_grid import TileGrid
 from .tile_package import TilePackage
 
 
@@ -30,9 +32,12 @@ class BoundaryTiles:
             {"attribution": "IGN, OCHA (CC BY-IGO)", "vector_layers": layers},
         )
 
-    async def build(self, tiles: Sequence[TerrainTile]) -> None:
+    async def build(self, country: BaseGeometry) -> None:
+        tiles = await asyncio.to_thread(TileGrid.covering, country, TERRAIN_ZOOM)
         contents = {tile: gzip.compress(await self.draw(tile), mtime=0) for tile in tiles}
-        await asyncio.to_thread(self.storage.save, self.file, lambda location: self.package.write(location, contents))
+        await asyncio.to_thread(
+            self.storage.save, self.file, lambda location: self.package.write(location, contents, country.bounds)
+        )
 
     async def draw(self, tile: TerrainTile) -> bytes:
         """The layers of a vector tile go one after another."""

@@ -18,20 +18,19 @@ class TilePackage:
         self.compression = compression
         self.details = details
 
-    def write(self, destination: Path, tiles: Mapping[TerrainTile, bytes]) -> None:
+    def write(
+        self, destination: Path, tiles: Mapping[TerrainTile, bytes], bounds: tuple[float, float, float, float]
+    ) -> None:
         numbered = sorted((zxy_to_tileid(tile.zoom, tile.column, tile.row), tile) for tile in tiles)
         with destination.open("wb") as file:
             writer = Writer(file)
             for number, tile in numbered:
                 writer.write_tile(number, tiles[tile])
-            writer.finalize(self.header(tiles), {"name": self.name, **self.details})
+            writer.finalize(self.header(bounds), {"name": self.name, **self.details})
 
-    def header(self, tiles: Mapping[TerrainTile, bytes]) -> dict[str, object]:
+    def header(self, bounds: tuple[float, float, float, float]) -> dict[str, object]:
         """The format keeps degrees as whole numbers, ten million to each."""
-        deepest = max(tile.zoom for tile in tiles)
-        bounds = [tile.bounds() for tile in tiles if tile.zoom == deepest]
-        west, south = (round(min(bound[side] for bound in bounds) * 1e7) for side in (0, 1))
-        east, north = (round(max(bound[side] for bound in bounds) * 1e7) for side in (2, 3))
+        west, south, east, north = (round(degrees * 1e7) for degrees in bounds)
         return {
             "tile_type": self.tile_type,
             "tile_compression": self.compression,

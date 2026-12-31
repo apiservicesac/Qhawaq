@@ -1,16 +1,12 @@
 from __future__ import annotations
 
-import asyncio
-
 from shapely import unary_union
 
 from qhawaq.modules.archive.archive_storage import ArchiveStorage
 from qhawaq.modules.places.boundary_source import BoundarySource
-from qhawaq.modules.places.constants import TERRAIN_ZOOM
 from qhawaq.modules.places.repository import PlaceRepository
 from qhawaq.modules.sources.repository import CollectionRunRepository
 
-from .tile_grid import TileGrid
 from .tile_set import TileSet
 
 
@@ -37,9 +33,8 @@ class TileUpkeep:
         if not outdated:
             return
         country = unary_union(list(await self.places.department_areas()))
-        tiles = await asyncio.to_thread(TileGrid.covering, country, TERRAIN_ZOOM)
         for kind in outdated:
-            await kind.build(tiles)
+            await kind.build(country)
 
     def written_at(self, name: str) -> float:
         return self.storage.path(name).stat().st_mtime if self.storage.holds(name) else 0

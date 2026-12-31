@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from collections.abc import Sequence
 from datetime import UTC, datetime
 import gzip
 from pathlib import Path
@@ -8,12 +7,14 @@ from pathlib import Path
 from pmtiles.reader import MmapSource, Reader
 from pmtiles.tile import Compression, TileType
 from shapely import Point, box
+from shapely.geometry.base import BaseGeometry
 
 from qhawaq.modules.places.repository import PlaceRepository
 from qhawaq.modules.places.terrain_tile import TerrainTile
 from qhawaq.modules.sources.repository import CollectionRunRepository
 from qhawaq.modules.tiles.boundary_tiles import BoundaryTiles
 from qhawaq.modules.tiles.constants import BOUNDARIES_FILE
+from qhawaq.modules.tiles.relief_tiles import ReliefTiles
 from qhawaq.modules.tiles.tile_grid import TileGrid
 from qhawaq.modules.tiles.tile_package import TilePackage
 from qhawaq.modules.tiles.tile_upkeep import TileUpkeep
@@ -30,7 +31,7 @@ class DrawnRelief:
     def __init__(self) -> None:
         self.built = 0
 
-    async def build(self, tiles: Sequence[TerrainTile]) -> None:
+    async def build(self, country: BaseGeometry) -> None:
         self.built += 1
 
 
@@ -49,11 +50,19 @@ class TestMapTiles:
     def test_a_package_gives_back_every_tile(self, tmp_path: Path) -> None:
         tiles = {tile: f"tile {tile}".encode() for tile in TileGrid.covering(box(-78, -13, -76, -11), 9)}
         package = TilePackage("Test", TileType.MVT, Compression.NONE, {"attribution": "Nobody"})
-        package.write(tmp_path / "test.pmtiles", tiles)
+        package.write(tmp_path / "test.pmtiles", tiles, (-78, -13, -76, -11))
         with (tmp_path / "test.pmtiles").open("rb") as file:
             reader = Reader(MmapSource(file))
             assert all(reader.get(tile.zoom, tile.column, tile.row) == content for tile, content in tiles.items())
             assert (reader.header()["min_zoom"], reader.header()["max_zoom"]) == (0, 9)
+
+    def test_the_relief_goes_on_beyond_the_border(self) -> None:
+        tiles = ReliefTiles.tiles(self.LIMA.buffer(0.1))
+        assert len(tiles) == len(set(tiles))
+        assert TerrainTile.holding(Point(-77.03, -12.55), 10) in tiles
+        far = Point(-60, 0)
+        assert TerrainTile.holding(far, 7) in tiles
+        assert TerrainTile.holding(far, 8) not in tiles
 
     async def test_boundaries_are_drawn_when_collected_and_only_once(self, tmp_path: Path) -> None:
         async with PublicApi(tmp_path, PeruTime.today()) as api:

@@ -1,0 +1,15 @@
+{
+  "title": "Drawn zone",
+  "draw": "Draw a zone",
+  "how_to_draw": "Touch the map to place each corner. Finish on the first one.",
+  "corners_one": "{{count}} corner. You can move it.",
+  "corners_many": "{{count}} corners. You can move them.",
+  "corners_other": "{{count}} corners. You can move them.",
+  "remove": "Remove the zone",
+  "close": "Close",
+  "each_file": "Each file carries its source and its date.",
+  "draw_first": "Draw a zone on the map",
+  "download_one": "Download {{count}} file",
+  "download_many": "Download {{count}} files",
+  "download_other": "Download {{count}} files"
+}

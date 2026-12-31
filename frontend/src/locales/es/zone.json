@@ -1,0 +1,15 @@
+{
+  "title": "Zona dibujada",
+  "draw": "Dibujar una zona",
+  "how_to_draw": "Toque el mapa para poner cada esquina. Termine tocando la primera.",
+  "corners_one": "{{count}} esquina. Puede moverla.",
+  "corners_many": "{{count}} esquinas. Puede moverlas.",
+  "corners_other": "{{count}} esquinas. Puede moverlas.",
+  "remove": "Quitar la zona",
+  "close": "Cerrar",
+  "each_file": "Cada archivo lleva su fuente y su fecha.",
+  "draw_first": "Dibuje una zona en el mapa",
+  "download_one": "Descargar {{count}} archivo",
+  "download_many": "Descargar {{count}} archivos",
+  "download_other": "Descargar {{count}} archivos"
+}

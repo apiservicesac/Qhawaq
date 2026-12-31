@@ -1,0 +1,32 @@
+{
+  "names": {
+    "gully": "Flash floods",
+    "river_flood": "River floods",
+    "wildfire": "Wildfires",
+    "weather": "Weather warnings"
+  },
+  "level_today": "{{hazard}}, today's level",
+  "level_on": "{{hazard}}, {{day}}",
+  "level_of": "Level {{level}} of {{highest}}",
+  "no_bulletin": "SENAMHI has no bulletin for this day.",
+  "no_data": "No data",
+  "absent": {
+    "gully": "No hazard",
+    "river_flood": "No hazard",
+    "wildfire": "No hazard",
+    "weather": "No warning"
+  },
+  "calm": {
+    "gully": "None",
+    "river_flood": "None",
+    "wildfire": "Low",
+    "weather": "None"
+  },
+  "wildfire_levels": {
+    "1": "Low",
+    "2": "Moderate",
+    "3": "High",
+    "4": "Very high",
+    "5": "Extreme"
+  }
+}

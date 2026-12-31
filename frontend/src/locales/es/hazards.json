@@ -1,0 +1,32 @@
+{
+  "names": {
+    "gully": "Quebradas",
+    "river_flood": "Crecidas de ríos",
+    "wildfire": "Incendios",
+    "weather": "Avisos del tiempo"
+  },
+  "level_today": "{{hazard}}, nivel de hoy",
+  "level_on": "{{hazard}}, {{day}}",
+  "level_of": "Nivel {{level}} de {{highest}}",
+  "no_bulletin": "El SENAMHI no tiene boletín para este día.",
+  "no_data": "Sin dato",
+  "absent": {
+    "gully": "Sin peligro",
+    "river_flood": "Sin peligro",
+    "wildfire": "Sin peligro",
+    "weather": "Sin aviso"
+  },
+  "calm": {
+    "gully": "Ninguna",
+    "river_flood": "Ninguna",
+    "wildfire": "Bajo",
+    "weather": "Ninguno"
+  },
+  "wildfire_levels": {
+    "1": "Bajo",
+    "2": "Moderado",
+    "3": "Alto",
+    "4": "Muy alto",
+    "5": "Extremo"
+  }
+}

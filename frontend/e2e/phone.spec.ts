@@ -30,3 +30,12 @@ test('searches a place and walks through the menu', async ({ page }) => {
   await page.getByRole('link', { name: 'Descargas' }).tap()
   await expect(page.getByRole('heading', { name: 'Descargas' })).toBeVisible()
 })
+
+test('keeps the tools behind one button', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('button', { name: 'Medir' })).toBeHidden()
+  await page.getByRole('button', { name: 'Herramientas' }).tap()
+  await page.getByRole('button', { name: 'Medir' }).tap()
+  await expect(page.getByRole('region', { name: 'Medir' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Vista 3D' })).toBeHidden()
+})

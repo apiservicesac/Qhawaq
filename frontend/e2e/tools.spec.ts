@@ -1,0 +1,66 @@
+import { expect, test } from './recorded_api'
+
+test('changes the background and the borders, and keeps them in the address', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Mapa de fondo' }).click()
+  const panel = page.getByRole('dialog', { name: 'Mapa de fondo' })
+  await panel.getByRole('radio', { name: 'Satélite' }).click()
+  await panel.getByRole('switch', { name: 'Distritos' }).click()
+  await expect(page.getByRole('link', { name: 'EOxCloudless' })).toBeVisible()
+  await expect(page).toHaveURL(/ground=satellite&limits=departments%2Cprovinces|ground=satellite&limits=departments,provinces/)
+
+  await page.reload()
+  await page.getByRole('button', { name: 'Mapa de fondo' }).click()
+  await expect(panel.getByRole('radio', { name: 'Satélite' })).toBeChecked()
+  await expect(panel.getByRole('switch', { name: 'Distritos' })).not.toBeChecked()
+})
+
+test('measures a distance and an area', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('.maplibregl-canvas')).toBeVisible()
+  await page.getByRole('button', { name: 'Medir' }).click()
+  const card = page.getByRole('region', { name: 'Medir' })
+  await expect(card.getByText('Toque el mapa para poner el primer punto.')).toBeVisible()
+  await page.mouse.click(700, 400)
+  await expect(card.getByText('Ponga 1 punto más.')).toBeVisible()
+  await page.mouse.click(900, 400)
+  await expect(card.getByText(/^1 tramo de [\d,.]+ km$/)).toBeVisible()
+  await card.getByText('Área').click()
+  await page.mouse.click(900, 550)
+  await expect(card.getByText(/^[\d,.]+ km²$/)).toBeVisible()
+  await card.getByRole('button', { name: 'Terminar' }).click()
+  await page.mouse.click(700, 550)
+  await card.getByRole('button', { name: 'Deshacer' }).click()
+  await expect(card.getByText('Ponga 1 punto más.')).toBeVisible()
+  await expect(page).not.toHaveURL(/latitude/)
+})
+
+test('fills the screen and comes back', async ({ page }) => {
+  await page.goto('/')
+  const layers = page.getByRole('radio', { name: 'Temperatura' })
+  await expect(layers).toBeVisible()
+  await page.getByRole('button', { name: 'Pantalla completa' }).click()
+  await expect(layers).toBeHidden()
+  await page.getByRole('button', { name: 'Pantalla completa' }).click()
+  await expect(layers).toBeVisible()
+})
+
+test('saves the map as a picture', async ({ page }) => {
+  await page.goto('/?layer=river_flood')
+  await expect(page.getByText('200 km')).toBeVisible()
+  const file = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Descargar imagen' }).click()
+  expect((await file).suggestedFilename()).toBe('qhawaq_river_flood_2026-12-30.png')
+})
+
+test('sees the mountains in 3D and goes back to the north', async ({ page }) => {
+  await page.goto('/')
+  const tilt = page.getByRole('button', { name: 'Vista 3D' })
+  await tilt.click()
+  await expect(tilt).toHaveAttribute('aria-pressed', 'true')
+  await expect(page).toHaveURL(/view=3d/)
+  const compass = page.getByRole('button', { name: 'Volver al norte' })
+  await expect(compass).toHaveCSS('rotate', '20deg')
+  await compass.click()
+  await expect(compass).toHaveCSS('rotate', /^(none|-?0deg)$/)
+})

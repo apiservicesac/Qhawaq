@@ -1,0 +1,14 @@
+{
+  "label": "Buscar lugar",
+  "placeholder": "Buscar distrito, provincia o coordenada…",
+  "places": "Lugares",
+  "nothing": "No hay lugares con ese nombre.",
+  "failed": "No se pudo buscar. Inténtelo otra vez.",
+  "coordinates_hint": "También puede escribir una coordenada: -5.19, -80.63",
+  "levels": {
+    "department": "Departamento",
+    "province": "Provincia",
+    "district": "Distrito",
+    "coordinate": "Coordenada"
+  }
+}

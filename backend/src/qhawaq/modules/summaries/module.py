@@ -17,11 +17,15 @@ from qhawaq.modules.sources.config import SourcesConfig
 
 from .constants import SECONDS_BETWEEN_SUMMARIES
 from .daily_summary import DailySummary
+from .router import HistoryController
 
 
 class SummariesModule(Module):
     name = "summaries"
     requires = (TableArchive,)
+
+    def __init__(self) -> None:
+        self.routers = (HistoryController().router,)
 
     def listeners(self, app: FastAPI) -> Sequence[Listener]:
         config: Config = app.state.config

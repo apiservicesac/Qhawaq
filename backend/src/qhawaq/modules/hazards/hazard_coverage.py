@@ -8,11 +8,12 @@ class HazardCoverage:
     so it is done once for each bulletin and not each time somebody asks."""
 
     async def measure_pending(self) -> None:
-        """Bulletins that arrive before the districts wait for them."""
+        """Bulletins that arrive before the districts and their areas wait for them."""
         pending = await SpatialQuery.rows(
             """
             SELECT id FROM hazard_bulletins
-            WHERE measured_at IS NULL AND EXISTS (SELECT FROM places WHERE level = 'district')
+            WHERE measured_at IS NULL
+              AND EXISTS (SELECT FROM places WHERE level = 'district' AND square_kilometers IS NOT NULL)
             ORDER BY collected_at
             """
         )

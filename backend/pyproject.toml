@@ -12,6 +12,7 @@ dependencies = [
     "h3>=4.5",
     "httpx2>=2.18",
     "numpy>=2.6",
+    "pyarrow>=27",
     "rasterio>=1.5",
     "shapely>=2.2",
     "uvicorn[standard]>=0.58",
@@ -38,6 +39,7 @@ dooservice-kernel = { git = "https://github.com/dooservice/kernel", tag = "0.8.0
 dev = [
     "basedpyright>=1.40",
     "dooservice-kernel[testing]",
+    "duckdb>=2.0.1",
     "pytest>=9.2",
     "pytest-asyncio>=1.5",
     "ruff>=0.17",

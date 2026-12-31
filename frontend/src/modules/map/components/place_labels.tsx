@@ -11,11 +11,11 @@ export default function PlaceLabels({ theme }: { theme: Theme }) {
   return (
     <>
       <Source id="department_names" type="geojson" data={labelPoints(departments.data ?? [])}>
-        <Layer id="department_names" type="symbol" minzoom={4.9} maxzoom={ZOOM.provinces + 1} paint={paint}
+        <Layer id="department_names" type="symbol" minzoom={4.9} maxzoom={ZOOM.last_department_names} paint={paint}
           layout={{ 'text-field': ['get', 'name'], 'text-font': ['Inter'], 'text-size': 13, 'text-padding': 6 }} />
       </Source>
       <Source id="province_names" type="geojson" data={labelPoints(provinces.data ?? [])}>
-        <Layer id="province_names" type="symbol" minzoom={ZOOM.provinces + 0.4} paint={paint}
+        <Layer id="province_names" type="symbol" minzoom={ZOOM.province_names} paint={paint}
           layout={{ 'text-field': ['get', 'name'], 'text-font': ['Inter'], 'text-size': 13, 'text-padding': 6 }} />
       </Source>
     </>

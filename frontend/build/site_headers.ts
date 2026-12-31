@@ -1,9 +1,9 @@
-const CLOUDS = 'https://gibs.earthdata.nasa.gov'
+const MAP_SERVERS = ['https://gibs.earthdata.nasa.gov', 'https://tiles.maps.eox.at', 'https://tiles.openfreemap.org']
 
 const isAddress = (address?: string): address is string => /^https?:/.test(address ?? '')
 
 export function siteHeaders(servers: (string | undefined)[]): string {
-  const origins = [...new Set([...servers.filter(isAddress).map(server => new URL(server).origin), CLOUDS])].join(' ')
+  const origins = [...new Set([...servers.filter(isAddress).map(server => new URL(server).origin), ...MAP_SERVERS])].join(' ')
   return `/*
   Content-Security-Policy: default-src 'self'; img-src 'self' data: blob: ${origins}; connect-src 'self' ${origins}; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
   X-Frame-Options: DENY

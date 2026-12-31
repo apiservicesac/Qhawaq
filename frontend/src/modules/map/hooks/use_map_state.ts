@@ -1,7 +1,8 @@
 import { useQueryParams } from '@/hooks/use_query_params'
 import { today } from '@/lib/days'
-import { readMapParams, writeOverlays } from '../lib/map_params'
-import type { BaseLayer, MapPoint, Overlay, Panel, TimelineStep } from '../types/map.types'
+import { TILTED_VIEW } from '../lib/constants'
+import { readMapParams, writeLimits, writeOverlays } from '../lib/map_params'
+import type { BaseLayer, Ground, Limit, MapPoint, Overlay, Panel, TimelineStep } from '../types/map.types'
 
 export function useMapState() {
   const [params, update] = useQueryParams()
@@ -33,5 +34,11 @@ export function useMapState() {
       ...(panel === 'earthquakes' && !state.overlays.includes(panel) ? { overlays: writeOverlays([...state.overlays, panel]) } : {}),
     }),
     closePanel: () => update({ panel: null }),
+    showGround: (ground: Ground) => update({ ground: ground === 'relief' ? null : ground }),
+    showLimit: (limit: Limit, shown: boolean) => update(current => {
+      const others = readMapParams(current, now).limits.filter(other => other !== limit)
+      return { limits: writeLimits(shown ? [...others, limit] : others) }
+    }),
+    tilt: (isTilted: boolean) => update({ view: isTilted ? TILTED_VIEW : null }),
   }
 }

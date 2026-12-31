@@ -1,24 +1,37 @@
-import { useMap } from '@vis.gl/react-maplibre'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LocateIcon, MinusIcon, PlusIcon } from 'lucide-react'
-import IconButton from '@/components/icon_button'
+import { SlidersHorizontalIcon } from 'lucide-react'
 import { Slot } from '@/core'
-import { useMyLocation } from '../hooks/use_my_location'
+import { cn } from '@/lib/utils'
 import { MAP_SLOTS } from '../lib/constants'
+import GroundControls from './ground_controls'
+import GroundPanel from './ground_panel'
 import MapControl from './map_control'
+import ScreenControls from './screen_controls'
+import ToolGroup from './tool_group'
+import ViewControls from './view_controls'
+import ZoomControls from './zoom_controls'
 
-export default function MapControls() {
+// On a phone the tools wait behind one button, to leave the map in sight.
+export default function MapControls({ isFilled, onFill }: { isFilled: boolean; onFill: () => void }) {
   const { t } = useTranslation('map')
-  const { current: map } = useMap()
-  const locate = useMyLocation()
+  const [toolsOpen, setToolsOpen] = useState(false)
+  const [groundOpen, setGroundOpen] = useState(false)
   return (
-    <div className="absolute right-4 top-4 z-10 grid gap-2.5 max-shell:bottom-4 max-shell:top-auto">
-      <div className="overflow-hidden rounded-md border border-border bg-card shadow-overlay max-shell:hidden">
-        <IconButton icon={PlusIcon} label={t('zoom_in')} onClick={() => map?.zoomIn()} className="rounded-none" />
-        <IconButton icon={MinusIcon} label={t('zoom_out')} onClick={() => map?.zoomOut()} className="rounded-none border-t border-rule" />
+    <>
+      <div role="toolbar" aria-label={t('tools')} onClick={() => setToolsOpen(false)}
+        className={cn('absolute bottom-18 right-4 z-10 grid grid-cols-2 items-start gap-2.5 shell:bottom-18 shell:top-4 shell:flex shell:flex-col shell:flex-wrap-reverse shell:content-start',
+          !toolsOpen && 'max-shell:hidden')}>
+        <ZoomControls />
+        <ViewControls />
+        <GroundControls onOpenGround={() => setGroundOpen(true)} />
+        <ToolGroup className="empty:hidden"><Slot name={MAP_SLOTS.controls} /></ToolGroup>
+        <ScreenControls isFilled={isFilled} onFill={onFill} />
       </div>
-      <MapControl icon={LocateIcon} label={t('my_location')} onClick={locate} />
-      <Slot name={MAP_SLOTS.controls} />
-    </div>
+      <ToolGroup className="absolute bottom-4 right-4 z-10 shell:hidden">
+        <MapControl icon={SlidersHorizontalIcon} label={t('tools')} pressed={toolsOpen} aria-expanded={toolsOpen} onClick={() => setToolsOpen(!toolsOpen)} />
+      </ToolGroup>
+      {groundOpen && <GroundPanel onClose={() => setGroundOpen(false)} />}
+    </>
   )
 }

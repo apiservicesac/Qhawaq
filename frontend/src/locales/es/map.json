@@ -49,5 +49,28 @@
   "days_shown": "Se verán {{count}} días desde el que elija.",
   "back_to_today": "Volver a hoy, {{day}}",
   "not_official": "No es un aviso oficial",
-  "adjusted_by_altitude": "Ajustada por altitud"
+  "adjusted_by_altitude": "Ajustada por altitud",
+  "tools": "Herramientas",
+  "to_north": "Volver al norte",
+  "whole_country": "Ver todo el Perú",
+  "view_3d": "Vista 3D",
+  "ground": "Mapa de fondo",
+  "grounds": {
+    "relief": "Relieve",
+    "satellite": "Satélite",
+    "streets": "Calles"
+  },
+  "limits": "Límites",
+  "limit_names": {
+    "departments": "Departamentos",
+    "provinces": "Provincias",
+    "districts": "Distritos"
+  },
+  "limits_hint": "Las provincias y los distritos se ven al acercarse.",
+  "fill_screen": "Pantalla completa",
+  "save_picture": "Descargar imagen",
+  "north": "N",
+  "south": "S",
+  "east": "E",
+  "west": "O"
 }

@@ -1,7 +1,7 @@
 import { addDays, isDay } from '@/lib/days'
 import { DAYS_IN_VIEW } from '@/lib/constants'
-import type { BaseLayer, MapPoint, Overlay, Panel } from '../types/map.types'
-import { BASE_LAYERS, FORECAST_HOURS, NO_OVERLAYS, OVERLAYS, PANELS } from './constants'
+import type { BaseLayer, Ground, Limit, MapPoint, Overlay, Panel } from '../types/map.types'
+import { BASE_LAYERS, FORECAST_HOURS, GROUNDS, LIMITS, NO_LIMITS, NO_OVERLAYS, OVERLAYS, PANELS, TILTED_VIEW } from './constants'
 
 export interface MapParams {
   layer:    BaseLayer
@@ -11,6 +11,9 @@ export interface MapParams {
   hour:     number | null
   point:    MapPoint | null
   panel:    Panel | null
+  ground:   Ground
+  limits:   Limit[]
+  isTilted: boolean
 }
 
 function readPoint(params: URLSearchParams): MapPoint | null {
@@ -23,6 +26,10 @@ function readPoint(params: URLSearchParams): MapPoint | null {
 function readOverlays(text: string | null): Overlay[] {
   if (text === null) return ['earthquakes']
   return OVERLAYS.map(overlay => overlay.id).filter(id => text.split(',').includes(id))
+}
+
+function readLimits(text: string | null): Limit[] {
+  return LIMITS.filter(limit => text === null || text.split(',').includes(limit))
 }
 
 // The address of the page says everything the map shows, so a link opens the same.
@@ -40,9 +47,17 @@ export function readMapParams(params: URLSearchParams, today: string): MapParams
     hour:     params.has('hour') && FORECAST_HOURS.includes(hour) ? hour : null,
     point:    readPoint(params),
     panel:    PANELS.find(panel => panel === params.get('panel')) ?? null,
+    ground:   GROUNDS.find(ground => ground === params.get('ground')) ?? 'relief',
+    limits:   readLimits(params.get('limits')),
+    isTilted: params.get('view') === TILTED_VIEW,
   }
 }
 
 export function writeOverlays(overlays: Overlay[]): string {
   return overlays.length > 0 ? overlays.join(',') : NO_OVERLAYS
+}
+
+export function writeLimits(limits: Limit[]): string | null {
+  if (limits.length === LIMITS.length) return null
+  return limits.length > 0 ? limits.join(',') : NO_LIMITS
 }

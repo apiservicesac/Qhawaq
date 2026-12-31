@@ -49,5 +49,28 @@
   "days_shown": "You will see {{count}} days from the one you choose.",
   "back_to_today": "Back to today, {{day}}",
   "not_official": "Not an official warning",
-  "adjusted_by_altitude": "Adjusted by altitude"
+  "adjusted_by_altitude": "Adjusted by altitude",
+  "tools": "Tools",
+  "to_north": "Back to north",
+  "whole_country": "See all of Peru",
+  "view_3d": "3D view",
+  "ground": "Background map",
+  "grounds": {
+    "relief": "Relief",
+    "satellite": "Satellite",
+    "streets": "Streets"
+  },
+  "limits": "Borders",
+  "limit_names": {
+    "departments": "Departments",
+    "provinces": "Provinces",
+    "districts": "Districts"
+  },
+  "limits_hint": "Provinces and districts show when you come closer.",
+  "fill_screen": "Full screen",
+  "save_picture": "Download image",
+  "north": "N",
+  "south": "S",
+  "east": "E",
+  "west": "W"
 }

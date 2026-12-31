@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-from datetime import UTC, datetime
-
 from qhawaq.modules.sources.collection import Collection
 from qhawaq.modules.sources.parsing_process import ParsingProcess
 from qhawaq.modules.sources.senamhi_map_service import SenamhiMapService
@@ -9,9 +7,7 @@ from qhawaq.shared.peru_time import PeruTime
 
 from .bulletin_archive import BulletinArchive
 from .bulletin_reader import BulletinReader
-from .constants import FULL_DOWNLOAD_EVERY
 from .hazard_layer import HazardLayer
-from .models import HazardBulletinModel
 from .repository import HazardRepository
 
 
@@ -35,13 +31,9 @@ class BulletinCollector:
         reader = BulletinReader(layer)
         signature = reader.signature(await self.service.read(layer.layer, layer.signature_columns()))
         latest = await self.hazards.latest(layer)
-        if latest is not None and self.still_holds(latest, signature):
+        if latest is not None and latest.still_holds(signature):
             return Collection(await self.hazards.count_zones(latest), PeruTime.start_of(latest.valid_on))
         bulletin = await self.parsing.run(reader.read, await self.service.read(layer.layer))
         await self.archive.save(bulletin)
         await self.hazards.save(bulletin)
         return Collection(len(bulletin.zones), PeruTime.start_of(bulletin.valid_on))
-
-    def still_holds(self, latest: HazardBulletinModel, signature: str) -> bool:
-        age = datetime.now(UTC) - latest.collected_at
-        return latest.signature == signature and age < FULL_DOWNLOAD_EVERY

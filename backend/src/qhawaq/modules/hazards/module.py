@@ -29,6 +29,7 @@ from .hazard_source import GullySource, RiverFloodSource, WeatherWarningSource, 
 from .place_hazard_search import PlaceHazardSearch
 from .repository import HazardRepository
 from .router import HazardsController
+from .warning_collector import WarningCollector
 
 
 class HazardsModule(Module):
@@ -41,14 +42,11 @@ class HazardsModule(Module):
 
     async def on_startup(self, app: FastAPI) -> None:
         ports = Ports.of(app)
-        bulletins = BulletinCollector(
-            SenamhiMapService(ports.get(Downloader)),
-            ports.get(ParsingProcess),
-            HazardRepository(),
-            BulletinArchive(ports.get(TableArchive)),
-        )
+        service, parsing = SenamhiMapService(ports.get(Downloader)), ports.get(ParsingProcess)
+        hazards, archive = HazardRepository(), BulletinArchive(ports.get(TableArchive))
+        bulletins = BulletinCollector(service, parsing, hazards, archive)
         ports.get(SourceCatalog).register(
-            WeatherWarningSource(bulletins),
+            WeatherWarningSource(WarningCollector(service, parsing, hazards, archive)),
             GullySource(bulletins),
             WildfireSource(bulletins),
             RiverFloodSource(bulletins),

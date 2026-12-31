@@ -9,8 +9,9 @@ from qhawaq.modules.sources.constants import SENAMHI_AGENCY, SENAMHI_PAGE, SENAM
 from qhawaq.modules.sources.source import Source
 
 from .bulletin_collector import BulletinCollector
-from .constants import GULLY_LAYER, RIVER_FLOOD_LAYERS, WEATHER_WARNING_LAYER, WILDFIRE_LAYER
+from .constants import GULLY_LAYER, RIVER_FLOOD_LAYERS, WILDFIRE_LAYER
 from .hazard_layer import HazardLayer
+from .warning_collector import WarningCollector
 
 
 class HazardSource(Source):
@@ -46,7 +47,16 @@ class WildfireSource(HazardSource):
     layers = (WILDFIRE_LAYER,)
 
 
-class WeatherWarningSource(HazardSource):
+class WeatherWarningSource(Source):
     name = "senamhi_weather_warnings"
     title = "National weather warnings"
-    layers = (WEATHER_WARNING_LAYER,)
+    agency = SENAMHI_AGENCY
+    server = SENAMHI_SERVER
+    url = SENAMHI_PAGE
+    interval = timedelta(hours=3)
+
+    def __init__(self, warnings: WarningCollector) -> None:
+        self.warnings = warnings
+
+    async def collect(self) -> Collection:
+        return await self.warnings.collect()

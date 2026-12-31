@@ -23,6 +23,9 @@ class HazardRepository:
             .first()
         )
 
+    async def of_day(self, layer: HazardLayer, day: date) -> HazardBulletinModel | None:
+        return await HazardBulletinModel.get_or_none(kind=layer.kind, forecast_day=layer.forecast_day, valid_on=day)
+
     async def days(self, kind: HazardKind) -> set[date]:
         return set(await HazardBulletinModel.filter(kind=kind).values_list("valid_on", flat=True))
 

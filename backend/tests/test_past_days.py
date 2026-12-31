@@ -41,11 +41,11 @@ from .test_forecast import GfsArchive
 
 
 class PastWarnings:
-    """Number 3 is unused, and number 500 of the year before ends on the 1st of January."""
+    """Number 2 is unused. In the year before, number 3 ended sooner than number 2."""
 
     PERIODS: ClassVar = {
-        "qry:500_1_2025": ("2025-12-31T05:00:00Z", "2026-01-02T04:59:59Z"),
-        "qry:499_1_2025": ("2025-12-20T05:00:00Z", "2025-12-21T04:59:59Z"),
+        "qry:2_1_2025": ("2025-12-31T05:00:00Z", "2026-01-02T04:59:59Z"),
+        "qry:3_1_2025": ("2025-12-20T05:00:00Z", "2025-12-21T04:59:59Z"),
         "qry:1_1_2026": ("2026-01-02T15:00:00Z", "2026-01-03T04:59:59Z"),
         "qry:1_2_2026": ("2026-01-03T05:00:00Z", "2026-01-04T04:59:59Z"),
         "qry:3_1_2026": ("2026-01-04T05:00:00Z", "2026-01-05T04:59:59Z"),

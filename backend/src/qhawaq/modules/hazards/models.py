@@ -1,10 +1,13 @@
 from __future__ import annotations
 
+from datetime import UTC, datetime
+
 from tortoise import fields
 from tortoise.models import Model
 
 from qhawaq.shared.geometry_field import GeometryField
 
+from .constants import FULL_DOWNLOAD_EVERY
 from .hazard_kind import HazardKind
 
 
@@ -21,6 +24,9 @@ class HazardBulletinModel(Model):
     class Meta(Model.Meta):
         table = "hazard_bulletins"
         unique_together = (("kind", "forecast_day", "valid_on"),)
+
+    def still_holds(self, signature: str) -> bool:
+        return self.signature == signature and datetime.now(UTC) - self.collected_at < FULL_DOWNLOAD_EVERY
 
 
 class HazardZoneModel(Model):

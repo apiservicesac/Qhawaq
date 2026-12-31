@@ -52,7 +52,9 @@ WEATHER_WARNING_LAYER = HazardLayer(
 
 # Some numbers of warnings are never used: the year ends after this many in a row.
 UNUSED_NUMBERS_AT_THE_END = 15
-HIGHEST_NUMBER = 600
+HIGHEST_NUMBER = 1000
+ENDED_WARNINGS_IN_A_ROW = 15
+LONGEST_WARNING = timedelta(days=15)
 
 WIDEST_ZONE_DEGREES = 10
 

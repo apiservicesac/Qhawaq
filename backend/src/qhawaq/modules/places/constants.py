@@ -17,3 +17,8 @@ TERRAIN_ADDRESS = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium"
 # At this zoom a pixel covers about 150 meters.
 TERRAIN_ZOOM = 10
 SIMULTANEOUS_TILES = 8
+
+PLACE_COLUMNS = """
+    code, level, name, altitude_meters, cell,
+    round(ST_Y(center)::numeric, 6)::float AS latitude, round(ST_X(center)::numeric, 6)::float AS longitude
+"""

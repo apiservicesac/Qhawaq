@@ -4,6 +4,7 @@ from collections.abc import Mapping, Sequence
 
 from shapely.geometry.base import BaseGeometry
 
+from .errors import PlaceNotFoundError
 from .models import PlaceModel
 from .place import Place
 from .place_level import PlaceLevel
@@ -31,3 +32,9 @@ class PlaceRepository:
     async def department_areas(self) -> list[BaseGeometry]:
         departments = await PlaceModel.filter(level=PlaceLevel.DEPARTMENT).order_by("code")
         return [department.area for department in departments]
+
+    async def get(self, code: str) -> PlaceModel:
+        place = await PlaceModel.get_or_none(code=code)
+        if place is None:
+            raise PlaceNotFoundError(f"No place has the code {code}")
+        return place

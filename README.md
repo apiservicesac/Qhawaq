@@ -10,8 +10,9 @@ value carries its source, its date and a link to the original.
 ## Status
 
 Under construction. The backend collects its sources on its own, keeps their history in
-Parquet and serves everything through its [API](docs/api.md), as vector tiles and, for
-programs such as QGIS, as WMS and WFS. It is not on the internet yet; the web map comes later.
+Parquet and serves everything through its [API](docs/api.md), to
+[AI assistants](docs/assistants.md) through MCP, as vector tiles and, for programs such as
+QGIS, as WMS and WFS. It is not on the internet yet; the web map comes later.
 
 ## Run it
 
@@ -27,7 +28,7 @@ curl http://127.0.0.1:3100/health/ready
 
 | Folder | Contents |
 |---|---|
-| `docs` | [Guide to the API](docs/api.md), with examples |
+| `docs` | [Guide to the API](docs/api.md), with examples, and [how to connect an AI assistant](docs/assistants.md) |
 | `backend` | API and data collection, in Python on [dooservice-kernel](https://github.com/dooservice/kernel) |
 
 ## Contributing

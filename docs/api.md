@@ -11,12 +11,15 @@ parameter and field is at `/docs` and `/openapi.json`.
 | `GET /v1/places/{code}` | One place by its ubigeo; `/boundary` gives its shape |
 | `GET /v1/hazards` | The bulletins in force |
 | `GET /v1/hazards/{kind}` | Areas of `river_flood`, `gully`, `wildfire` or `weather` that touch a zone |
+| `GET /v1/hazards/{kind}/places` | Departments, provinces or districts that a hazard touches, the worst first, and how much of each |
 | `GET /v1/earthquakes` | Earthquakes of the last year, by dates, zone and magnitude |
 | `GET /v1/airports`, `GET /v1/stations` | Last measurement of each airport, and SENAMHI's stations |
 | `GET /v1/history` | Daily summary around a point, past days and forecast |
 | `GET /v1/downloads` | The datasets; `/{dataset}` gives one in a file |
 | `GET /v1/layers` | The map layers, with their tiles and the colors of each agency |
 | `GET /v1/sources` | Each source, when it was last read and whether it is late |
+
+AI assistants have their own door, `/mcp`: see [Qhawaq for AI assistants](assistants.md).
 
 ## A point
 
@@ -53,6 +56,15 @@ curl 'http://127.0.0.1:3100/v1/earthquakes?box=-78,-14,-75,-11&minimum_magnitude
 ```
 
 `/v1/hazards/{kind}` takes zones of up to 10 degrees by side. Areas that touch the zone come whole.
+
+Which places a hazard touches, without downloading any shape:
+
+```sh
+curl 'http://127.0.0.1:3100/v1/hazards/gully/places?level=province&inside=20&minimum_level=4'
+```
+
+`shares` gives the percent of the place that each level covers. When `in_force` is false there
+is no bulletin for that day, and an empty list says nothing about the hazard.
 
 ## Downloads
 

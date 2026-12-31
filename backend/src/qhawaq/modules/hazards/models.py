@@ -15,6 +15,7 @@ class HazardBulletinModel(Model):
     valid_on = fields.DateField()
     signature = fields.CharField(max_length=64)
     collected_at = fields.DatetimeField()
+    zones: fields.ReverseRelation[HazardZoneModel]
 
     class Meta(Model.Meta):
         table = "hazard_bulletins"
@@ -32,6 +33,7 @@ class HazardZoneModel(Model):
     advice = fields.TextField()
     starts_at = fields.DatetimeField(null=True)
     ends_at = fields.DatetimeField(null=True)
+    areas: fields.ReverseRelation[HazardAreaModel]
 
     class Meta(Model.Meta):
         table = "hazard_zones"

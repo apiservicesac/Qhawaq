@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 from hashlib import sha256
 
 import msgspec
@@ -43,6 +43,7 @@ class BulletinReader:
             forecast_day=self.layer.forecast_day,
             valid_on=max(days, default=PeruTime.today()),
             signature=self.signature(content),
+            collected_at=datetime.now(UTC),
             zones=[self.zone(feature.properties, feature.shape()) for feature in features],
         )
 

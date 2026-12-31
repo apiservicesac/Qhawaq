@@ -7,6 +7,7 @@ from qhawaq.modules.sources.parsing_process import ParsingProcess
 from qhawaq.modules.sources.senamhi_map_service import SenamhiMapService
 from qhawaq.shared.peru_time import PeruTime
 
+from .bulletin_archive import BulletinArchive
 from .bulletin_reader import BulletinReader
 from .constants import FULL_DOWNLOAD_EVERY
 from .hazard_layer import HazardLayer
@@ -18,10 +19,13 @@ class BulletinCollector:
     """Asks first for the levels and dates of a layer, under a kilobyte, and downloads its
     zones only when those changed or a day has passed."""
 
-    def __init__(self, service: SenamhiMapService, parsing: ParsingProcess, hazards: HazardRepository) -> None:
+    def __init__(
+        self, service: SenamhiMapService, parsing: ParsingProcess, hazards: HazardRepository, archive: BulletinArchive
+    ) -> None:
         self.service = service
         self.parsing = parsing
         self.hazards = hazards
+        self.archive = archive
 
     async def collect(self, layer: HazardLayer) -> Collection:
         reader = BulletinReader(layer)
@@ -30,6 +34,7 @@ class BulletinCollector:
         if latest is not None and self.still_holds(latest, signature):
             return Collection(await self.hazards.count_zones(latest), PeruTime.start_of(latest.valid_on))
         bulletin = await self.parsing.run(reader.read, await self.service.read(layer.layer))
+        await self.archive.save(bulletin)
         await self.hazards.save(bulletin)
         return Collection(len(bulletin.zones), PeruTime.start_of(bulletin.valid_on))
 

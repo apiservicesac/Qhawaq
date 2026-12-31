@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime
 
 import msgspec
 
@@ -15,4 +15,9 @@ class HazardBulletin(msgspec.Struct, frozen=True):
     forecast_day: int
     valid_on: date
     signature: str
+    collected_at: datetime
     zones: list[HazardZone]
+
+    def edition(self) -> str:
+        """Tells this bulletin from the others about the same day. The nearest sorts first."""
+        return f"{self.forecast_day}_{self.collected_at:%Y%m%dT%H%M%S}"

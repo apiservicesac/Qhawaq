@@ -1,12 +1,13 @@
 from __future__ import annotations
 
-from datetime import UTC, datetime
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from dooservice_kernel.uow import UnitOfWork
 
 from .hazard_bulletin import HazardBulletin
+from .hazard_kind import HazardKind
 from .hazard_layer import HazardLayer
+from .hazard_zone import HazardZone
 from .models import HazardAreaModel, HazardBulletinModel, HazardZoneModel
 
 
@@ -33,7 +34,7 @@ class HazardRepository:
                 forecast_day=bulletin.forecast_day,
                 valid_on=bulletin.valid_on,
                 signature=bulletin.signature,
-                collected_at=datetime.now(UTC),
+                collected_at=bulletin.collected_at,
             )
             for zone in bulletin.zones:
                 stored_zone = await HazardZoneModel.create(
@@ -49,3 +50,38 @@ class HazardRepository:
                 await HazardAreaModel.bulk_create(
                     [HazardAreaModel(zone=stored_zone, area=area) for area in zone.areas],
                 )
+
+    async def identifiers(self) -> list[UUID]:
+        return await HazardBulletinModel.all().order_by("collected_at").values_list("id", flat=True)
+
+    async def in_force(self) -> set[UUID]:
+        """The last bulletin collected of each hazard and forecast day."""
+        latest: dict[tuple[HazardKind, int], UUID] = {}
+        for bulletin in await HazardBulletinModel.all().order_by("collected_at"):
+            latest[bulletin.kind, bulletin.forecast_day] = bulletin.id
+        return set(latest.values())
+
+    async def read(self, identifier: UUID) -> HazardBulletin:
+        bulletin = await HazardBulletinModel.get(id=identifier).prefetch_related("zones__areas")
+        return HazardBulletin(
+            kind=bulletin.kind,
+            forecast_day=bulletin.forecast_day,
+            valid_on=bulletin.valid_on,
+            signature=bulletin.signature,
+            collected_at=bulletin.collected_at,
+            zones=[
+                HazardZone(
+                    label=zone.label,
+                    level=zone.level,
+                    description=zone.description,
+                    advice=zone.advice,
+                    starts_at=zone.starts_at,
+                    ends_at=zone.ends_at,
+                    areas=[area.area for area in zone.areas],
+                )
+                for zone in bulletin.zones
+            ],
+        )
+
+    async def delete(self, identifier: UUID) -> None:
+        await HazardBulletinModel.filter(id=identifier).delete()

@@ -1,15 +1,26 @@
 from __future__ import annotations
 
+from collections.abc import Sequence
+
+from dooservice_kernel.config import Config
+from dooservice_kernel.periodic import Periodic
 from dooservice_kernel.ports import Ports
-from dooservice_kernel.registry import Module
+from dooservice_kernel.registry import Listener, Module
 from fastapi import FastAPI
 
+from qhawaq.modules.archive.table_archive import TableArchive
+from qhawaq.modules.places.cell_repository import CellRepository
+from qhawaq.modules.sources.config import SourcesConfig
 from qhawaq.modules.sources.downloader import Downloader
 from qhawaq.modules.sources.parsing_process import ParsingProcess
 from qhawaq.modules.sources.senamhi_map_service import SenamhiMapService
 from qhawaq.modules.sources.source_catalog import SourceCatalog
 
+from .bulletin_archive import BulletinArchive
 from .bulletin_collector import BulletinCollector
+from .bulletin_upkeep import BulletinUpkeep
+from .cell_level_archive import CellLevelArchive
+from .constants import SECONDS_BETWEEN_UPKEEPS
 from .hazard_source import GullySource, RiverFloodSource, WeatherWarningSource, WildfireSource
 from .repository import HazardRepository
 
@@ -17,12 +28,15 @@ from .repository import HazardRepository
 class HazardsModule(Module):
     name = "hazards"
     orm_model_modules = ("qhawaq.modules.hazards.models",)
-    requires = (SourceCatalog, Downloader, ParsingProcess)
+    requires = (SourceCatalog, Downloader, ParsingProcess, TableArchive)
 
     async def on_startup(self, app: FastAPI) -> None:
         ports = Ports.of(app)
         bulletins = BulletinCollector(
-            SenamhiMapService(ports.get(Downloader)), ports.get(ParsingProcess), HazardRepository()
+            SenamhiMapService(ports.get(Downloader)),
+            ports.get(ParsingProcess),
+            HazardRepository(),
+            BulletinArchive(ports.get(TableArchive)),
         )
         ports.get(SourceCatalog).register(
             WeatherWarningSource(bulletins),
@@ -30,3 +44,18 @@ class HazardsModule(Module):
             WildfireSource(bulletins),
             RiverFloodSource(bulletins),
         )
+
+    def listeners(self, app: FastAPI) -> Sequence[Listener]:
+        ports = Ports.of(app)
+        config: Config = app.state.config
+        if not config.section(SourcesConfig).collect:
+            return ()
+        archive = ports.get(TableArchive)
+        upkeep = BulletinUpkeep(
+            HazardRepository(),
+            BulletinArchive(archive),
+            CellLevelArchive(archive),
+            CellRepository(),
+            ports.get(ParsingProcess),
+        )
+        return (Periodic("bulletin upkeep", upkeep.run, every=SECONDS_BETWEEN_UPKEEPS, first_after=60),)

@@ -1,0 +1,17 @@
+{
+  "title": "Measure",
+  "what": "What to measure",
+  "distance": "Distance",
+  "area": "Area",
+  "close": "Close",
+  "first_point": "Touch the map to put the first point.",
+  "missing_one": "Put {{count}} more point.",
+  "missing_other": "Put {{count}} more points.",
+  "perimeter": "Perimeter: {{distance}}",
+  "last_part_one": "{{count}} part of {{distance}}",
+  "last_part_other": "{{count}} parts. Last: {{distance}}",
+  "undo": "Undo",
+  "clear": "Clear",
+  "finish": "Finish",
+  "again": "Measure again"
+}

@@ -6,6 +6,7 @@ import type earthquakes from '@/locales/es/earthquakes.json'
 import type errors from '@/locales/es/errors.json'
 import type hazards from '@/locales/es/hazards.json'
 import type map from '@/locales/es/map.json'
+import type measure from '@/locales/es/measure.json'
 import type place from '@/locales/es/place.json'
 import type satellite from '@/locales/es/satellite.json'
 import type search from '@/locales/es/search.json'
@@ -25,6 +26,7 @@ declare module 'i18next' {
       errors:      typeof errors
       hazards:     typeof hazards
       map:         typeof map
+      measure:     typeof measure
       place:       typeof place
       satellite:   typeof satellite
       search:      typeof search

@@ -1,0 +1,19 @@
+{
+  "title": "Medir",
+  "what": "Qué medir",
+  "distance": "Distancia",
+  "area": "Área",
+  "close": "Cerrar",
+  "first_point": "Toque el mapa para poner el primer punto.",
+  "missing_one": "Ponga {{count}} punto más.",
+  "missing_many": "Ponga {{count}} puntos más.",
+  "missing_other": "Ponga {{count}} puntos más.",
+  "perimeter": "Perímetro: {{distance}}",
+  "last_part_one": "{{count}} tramo de {{distance}}",
+  "last_part_many": "{{count}} tramos. Último: {{distance}}",
+  "last_part_other": "{{count}} tramos. Último: {{distance}}",
+  "undo": "Deshacer",
+  "clear": "Borrar",
+  "finish": "Terminar",
+  "again": "Medir otra vez"
+}

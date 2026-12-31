@@ -8,6 +8,7 @@ import enEarthquakes from '@/locales/en/earthquakes.json'
 import enErrors from '@/locales/en/errors.json'
 import enHazards from '@/locales/en/hazards.json'
 import enMap from '@/locales/en/map.json'
+import enMeasure from '@/locales/en/measure.json'
 import enPlace from '@/locales/en/place.json'
 import enSatellite from '@/locales/en/satellite.json'
 import enSearch from '@/locales/en/search.json'
@@ -22,6 +23,7 @@ import esEarthquakes from '@/locales/es/earthquakes.json'
 import esErrors from '@/locales/es/errors.json'
 import esHazards from '@/locales/es/hazards.json'
 import esMap from '@/locales/es/map.json'
+import esMeasure from '@/locales/es/measure.json'
 import esPlace from '@/locales/es/place.json'
 import esSatellite from '@/locales/es/satellite.json'
 import esSearch from '@/locales/es/search.json'
@@ -44,12 +46,12 @@ void i18next.use(initReactI18next).init({
   resources: {
     es: {
       common: esCommon, developers: esDevelopers, downloads: esDownloads, earthquakes: esEarthquakes, errors: esErrors,
-      hazards: esHazards, map: esMap, place: esPlace, satellite: esSatellite, search: esSearch, shell: esShell,
+      hazards: esHazards, map: esMap, measure: esMeasure, place: esPlace, satellite: esSatellite, search: esSearch, shell: esShell,
       sources: esSources, weather: esWeather, zone: esZone,
     },
     en: {
       common: enCommon, developers: enDevelopers, downloads: enDownloads, earthquakes: enEarthquakes, errors: enErrors,
-      hazards: enHazards, map: enMap, place: enPlace, satellite: enSatellite, search: enSearch, shell: enShell,
+      hazards: enHazards, map: enMap, measure: enMeasure, place: enPlace, satellite: enSatellite, search: enSearch, shell: enShell,
       sources: enSources, weather: enWeather, zone: enZone,
     },
   },

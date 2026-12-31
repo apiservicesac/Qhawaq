@@ -7,11 +7,13 @@ set -eu
 directory=/var/lib/qhawaq/backups
 mkdir -p "$directory"
 
+# Without the permissions of the user of Martin and GeoServer, which a new server does not have
+# yet and create_reader.sh gives back.
 # Joined with && because inside a condition the shell would go on after a failure.
 copy_database() {
     copy="$directory/qhawaq_$(date -u +%Y%m%dT%H%M%SZ).dump"
     rm -f "$directory"/*.incomplete &&
-        pg_dump --format=custom --file="$copy.incomplete" &&
+        pg_dump --format=custom --no-privileges --file="$copy.incomplete" &&
         pg_restore --list "$copy.incomplete" > /dev/null &&
         mv "$copy.incomplete" "$copy" &&
         find "$directory" -name '*.dump' -mtime "+$KEEP_DAYS" -delete &&

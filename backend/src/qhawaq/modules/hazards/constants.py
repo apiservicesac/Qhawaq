@@ -8,6 +8,7 @@ from .hazard_kind import HazardKind
 from .hazard_layer import HazardLayer
 
 SECONDS_BETWEEN_UPKEEPS = 600
+KEPT_DAYS = 366
 FULL_DOWNLOAD_EVERY = timedelta(days=1)
 ALLOWED_EXTENT = box(-86, -22, -64, 4)
 WILDFIRE_INTENSITIES = {"BAJO": 1, "MODERADO": 2, "ALTO": 3, "MUY ALTO": 4, "EXTREMO": 5}

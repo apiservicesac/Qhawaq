@@ -44,9 +44,15 @@ class TestPublishedLayers:
             assert await api.database.fetch_value(tile.format('{"kind": "gully"}')) is False
             assert await api.database.fetch_value(tile.format('{"kind": "river_flood", "day": "nonsense"}')) is False
 
-    async def test_yesterday_is_not_published(self, tmp_path: Path) -> None:
-        async with PublicApi(tmp_path, PeruTime.today() - timedelta(days=1)) as api:
-            assert await api.database.fetch_value("SELECT count(*) FROM published.hazards") == 0
+    async def test_yesterday_is_published_only_when_asked_for(self, tmp_path: Path) -> None:
+        yesterday = PeruTime.today() - timedelta(days=1)
+        tile = "SELECT length(published.hazard_tiles(5, 9, 17, '{}')) > 0"
+        async with PublicApi(tmp_path, yesterday) as api:
+            asked = f'{{"kind": "river_flood", "day": "{yesterday}"}}'
+            assert await api.database.fetch_value(tile.format(asked)) is True
+            assert await api.database.fetch_value(tile.format('{"kind": "river_flood"}')) is False
+            assert await api.database.fetch_value("SELECT count(*) FROM published.river_floods") == 0
+            assert (await api.get("/hazards")).json() == []
 
     async def test_earthquakes_come_from_the_agency_in_charge(self, tmp_path: Path) -> None:
         runs = CollectionRunRepository()

@@ -1,9 +1,13 @@
 from __future__ import annotations
 
+from datetime import date, timedelta
 from uuid import UUID, uuid4
 
 from dooservice_kernel.uow import UnitOfWork
 
+from qhawaq.shared.peru_time import PeruTime
+
+from .constants import KEPT_DAYS
 from .hazard_bulletin import HazardBulletin
 from .hazard_kind import HazardKind
 from .hazard_layer import HazardLayer
@@ -54,12 +58,17 @@ class HazardRepository:
     async def identifiers(self) -> list[UUID]:
         return await HazardBulletinModel.all().order_by("collected_at").values_list("id", flat=True)
 
-    async def in_force(self) -> set[UUID]:
-        """The last bulletin collected of each hazard and forecast day."""
+    async def needed(self) -> set[UUID]:
+        """The last bulletin collected of each hazard and forecast day, and for a year the one
+        that holds for each day, so that the map can go back to it."""
+        oldest = PeruTime.today() - timedelta(days=KEPT_DAYS)
         latest: dict[tuple[HazardKind, int], UUID] = {}
-        for bulletin in await HazardBulletinModel.all().order_by("collected_at"):
+        holding: dict[tuple[HazardKind, date], UUID] = {}
+        for bulletin in await HazardBulletinModel.all().order_by("-forecast_day", "collected_at"):
             latest[bulletin.kind, bulletin.forecast_day] = bulletin.id
-        return set(latest.values())
+            if bulletin.valid_on >= oldest:
+                holding[bulletin.kind, bulletin.valid_on] = bulletin.id
+        return {*latest.values(), *holding.values()}
 
     async def read(self, identifier: UUID) -> HazardBulletin:
         bulletin = await HazardBulletinModel.get(id=identifier).prefetch_related("zones__areas")

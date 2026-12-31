@@ -108,26 +108,29 @@ class TestDailyArchiver:
 
 
 class TestBulletinUpkeep:
-    async def test_a_replaced_bulletin_stays_only_in_the_archive(self, tmp_path: Path) -> None:
+    async def test_a_bulletin_older_than_a_year_stays_only_in_the_archive(self, tmp_path: Path) -> None:
         peru = ArchivedPeru(tmp_path)
         parsing = ParsingProcess()
         today = PeruTime.today()
+        yesterday, long_ago = today - timedelta(days=1), today - timedelta(days=400)
         now = datetime.now(UTC)
         async with MigratedDatabase() as database:
             await peru.place_cells()
-            await peru.hazards.save(peru.bulletin(today - timedelta(days=1), 1, 3, now - timedelta(days=1)))
+            await peru.hazards.save(peru.bulletin(long_ago, 1, 3, now - timedelta(days=400)))
+            await peru.hazards.save(peru.bulletin(yesterday, 1, 1, now - timedelta(days=1)))
             await peru.hazards.save(peru.bulletin(today, 1, 2, now))
 
             await peru.upkeep(parsing).run()
-            assert await database.fetch_value("SELECT count(*) FROM hazard_bulletins") == 2
+            assert await database.fetch_value("SELECT count(*) FROM hazard_bulletins") == 3
 
             await peru.upkeep(parsing).run()
-            assert await database.fetch_value("SELECT array_agg(valid_on) FROM hazard_bulletins") == [today]
+            kept = await database.fetch_value("SELECT array_agg(valid_on ORDER BY valid_on) FROM hazard_bulletins")
+            assert kept == [yesterday, today]
         await parsing.stop()
 
         files = tmp_path / "hazards/*/*/*.parquet"
         archived = ArchiveQuery.rows(f"SELECT day, max(level), count(*) FROM '{files}' GROUP BY day ORDER BY day")
-        assert archived == [(today - timedelta(days=1), 3, 3), (today, 2, 2)]
+        assert archived == [(long_ago, 3, 3), (yesterday, 1, 1), (today, 2, 2)]
 
 
 class TestDailySummary:

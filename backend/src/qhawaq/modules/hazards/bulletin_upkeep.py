@@ -13,7 +13,7 @@ from .repository import HazardRepository
 
 
 class BulletinUpkeep:
-    """Completes the archive of each stored bulletin and leaves only the ones in force in the
+    """Completes the archive of each stored bulletin and leaves only the needed ones in the
     database. A bulletin leaves one visit after its files were written, never in the same one."""
 
     def __init__(
@@ -34,12 +34,12 @@ class BulletinUpkeep:
         cells = [cell.cell for cell in await self.cells.all()]
         if not cells:
             return
-        in_force = await self.hazards.in_force()
+        needed = await self.hazards.needed()
         for identifier in await self.hazards.identifiers():
             bulletin = await self.hazards.read(identifier)
             if not self.is_archived(bulletin):
                 await self.complete(bulletin, cells)
-            elif identifier not in in_force:
+            elif identifier not in needed:
                 await self.hazards.delete(identifier)
 
     def is_archived(self, bulletin: HazardBulletin) -> bool:

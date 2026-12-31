@@ -34,7 +34,8 @@ class TableArchive:
     def count(self, name: str) -> int:
         return parquet.read_metadata(self.storage.path(name)).num_rows
 
-    def describe_geometry(self, table: pyarrow.Table, geometry: str) -> pyarrow.Table:
+    @staticmethod
+    def describe_geometry(table: pyarrow.Table, geometry: str) -> pyarrow.Table:
         """Without a stated system, GeoParquet means longitude and latitude, which is ours."""
         description = {
             "version": GEOPARQUET_VERSION,

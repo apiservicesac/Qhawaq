@@ -4,6 +4,7 @@ from dooservice_kernel.registry import Module
 
 from .access.module import AccessModule
 from .archive.module import ArchiveModule
+from .downloads.module import DownloadsModule
 from .earthquakes.module import EarthquakesModule
 from .forecast.module import ForecastModule
 from .hazards.module import HazardsModule
@@ -30,4 +31,5 @@ class ModuleCatalog:
             ObservationsModule(),
             SummariesModule(),
             LookupModule(),
+            DownloadsModule(),
         ]
